@@ -19,8 +19,8 @@
   const PLAN_META = {
     free:     { name: 'Free',     month: '0 ₸',       year: '0 ₸',       cases: 2,        docs: 3,        apps: 0,        clientPosts: 2,        ads: 'Не включён' },
     basic:    { name: 'Basic',    month: '4 900 ₸',   year: '3 920 ₸',   cases: 10,       docs: 15,       apps: 10,       clientPosts: 10,       ads: 'Не включён' },
-    pro:      { name: 'PRO',      month: '12 900 ₸',  year: '10 320 ₸',  cases: Infinity, docs: Infinity, apps: Infinity, clientPosts: Infinity, ads: '1 рекламный кабинет' },
-    business: { name: 'Business', month: '24 900 ₸',  year: '19 920 ₸',  cases: Infinity, docs: Infinity, apps: Infinity, clientPosts: Infinity, ads: '3–6 рекламных кабинетов' }
+    pro:      { name: 'PRO',      month: '12 900 ₸',  year: '10 320 ₸',  cases: Infinity, docs: Infinity, apps: Infinity, clientPosts: Infinity, ads: 'Запуск 1 рекламной кампании' },
+    business: { name: 'Business', month: '24 900 ₸',  year: '19 920 ₸',  cases: Infinity, docs: Infinity, apps: Infinity, clientPosts: Infinity, ads: 'Запуск 3–6 рекламных кампаний' }
   };
 
   let activeCatalogCategory = 'all';
@@ -74,6 +74,10 @@
       const el = $('view-' + v);
       if (el) el.classList.toggle('hidden', v !== name);
     });
+    // Hide floating support FAB inside cabinet (support is cleanly inside sidebar menu!)
+    const fab = $('support-fab');
+    if (fab) fab.classList.toggle('hidden', name === 'cabinet');
+    if (name === 'cabinet') $('support-widget')?.classList.add('hidden');
     window.scrollTo({ top: 0, behavior: 'instant' });
     if (name === 'standards') renderStandardsCatalog();
     refreshIcons();
@@ -1884,12 +1888,30 @@
   /* ------------------------------------------------------------------------
      MARKETPLACE: VACANCIES, GIGS, B2B EXPERTS & CO-PROJECTS + FILTERS + CAPS
      ------------------------------------------------------------------------ */
+  window.openMarketSection = function (sec) {
+    S.marketSection = sec || 'vacancy';
+    switchTab('market');
+    setMarketSection(S.marketSection);
+    const vacNav = $('dnav-vacancies');
+    const ordNav = $('dnav-market');
+    if (vacNav && ordNav) {
+      const isVac = S.marketSection === 'vacancy';
+      vacNav.className = `w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13.5px] ${isVac ? 'nav-active' : 'nav-idle'}`;
+      ordNav.className = `w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13.5px] ${!isVac ? 'nav-active' : 'nav-idle'}`;
+    }
+  };
+
   window.setMarketSection = function (sec) {
-    S.marketSection = sec;
-    ['all', 'vacancy', 'order', 'specialist', 'coproject'].forEach(k => {
+    S.marketSection = sec || 'vacancy';
+    ['vacancy', 'order', 'specialist', 'coproject'].forEach(k => {
       const btn = $('ms-' + k);
-      if (btn) btn.classList.toggle('active', k === sec);
+      if (btn) btn.classList.toggle('active', k === S.marketSection);
     });
+    const isVac = S.marketSection === 'vacancy';
+    if ($('mkt-heading')) $('mkt-heading').textContent = isVac ? 'Вакансии' : (S.marketSection === 'specialist' ? 'Бухгалтер / Юрист' : (S.marketSection === 'coproject' ? 'Команды и Со-проекты' : 'Разовые заказы'));
+    if ($('mkt-subheading')) $('mkt-subheading').textContent = isVac
+      ? 'Полноценные вакансии и долгосрочное сотрудничество — 0% комиссии.'
+      : 'Разовые задачи, проекты, B2B-специалисты и со-проекты — 0% комиссии.';
     renderOrders();
   };
 

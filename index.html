@@ -945,19 +945,21 @@
           <button type="button" onclick="openStandardsCatalog()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13.5px] nav-idle"><i data-lucide="book-open" class="w-4 h-4"></i><span data-i18n="nav_standards_cab">Каталог стандартов</span></button>
         </div>
 
-        <!-- Group 2: Market & Growth -->
+        <!-- Group 2: Market & Growth (Separated Vacancies vs One-Off Orders!) -->
         <div class="space-y-1">
           <div class="px-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#64748B] mb-1" data-i18n="grp_growth">Биржа и Рост</div>
-          <button type="button" onclick="switchTab('market')" id="dnav-market" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13.5px] nav-idle"><i data-lucide="compass" class="w-4 h-4"></i><span data-i18n="nav_market">Вакансии и Биржа</span></button>
+          <button type="button" onclick="openMarketSection('vacancy')" id="dnav-vacancies" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13.5px] nav-idle"><i data-lucide="briefcase" class="w-4 h-4"></i><span>Вакансии</span></button>
+          <button type="button" onclick="openMarketSection('order')" id="dnav-market" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13.5px] nav-idle"><i data-lucide="compass" class="w-4 h-4"></i><span>Разовые заказы</span></button>
           <button type="button" onclick="switchTab('ads')" id="dnav-ads" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13.5px] nav-idle"><i data-lucide="megaphone" class="w-4 h-4"></i><span data-i18n="nav_ads">TAPS Ads</span></button>
         </div>
 
-        <!-- Group 3: Reputation & Legal (Prominent full-size Legal Documents!) -->
+        <!-- Group 3: Reputation, Legal & Support -->
         <div class="space-y-1">
           <div class="px-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#64748B] mb-1" data-i18n="grp_rep">Репутация и Право</div>
           <button type="button" onclick="switchTab('portfolio')" id="dnav-portfolio" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13.5px] nav-idle"><i data-lucide="qr-code" class="w-4 h-4"></i><span data-i18n="nav_portfolio">Портфолио и QR</span></button>
           <button type="button" onclick="switchTab('reviews')" id="dnav-reviews" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13.5px] nav-idle"><i data-lucide="star" class="w-4 h-4"></i><span data-i18n="nav_reviews">Отзывы и рейтинг</span></button>
           <button type="button" onclick="switchTab('legal')" id="dnav-legal" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13.5px] nav-idle"><i data-lucide="scale" class="w-4 h-4"></i><span data-i18n="nav_legal_short">Правовые документы</span></button>
+          <a href="https://t.me/gymconnect_kz" target="_blank" rel="noopener noreferrer" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13.5px] nav-idle"><i data-lucide="message-circle" class="w-4 h-4 text-[#1877F2]"></i><span>Техподдержка</span></a>
         </div>
       </div>
 
@@ -1356,6 +1358,27 @@
             </div>
           </div>
 
+          <!-- PRO Portfolio & Career Consulting Service Banner -->
+          <div class="glass-card rounded-[24px] p-5 sm:p-6 border border-[#1877F2]/20 bg-gradient-to-br from-white/95 to-[#EFF6FF]/90 space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div class="space-y-1.5">
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full pill-accent text-[11px] font-semibold">Услуга консультанта taps</div>
+                <h3 class="text-[17px] sm:text-[18px] font-bold text-[#0F172A]">Подготовка PRO-портфолио и карьерная консультация</h3>
+                <p class="text-[12.5px] text-[#475569] leading-relaxed">Поможем выйти на сложные проекты с высоким чеком: разберём ваши кейсы, закроем пробелы и составим план роста.</p>
+              </div>
+              <a href="https://t.me/gymconnect_kz?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%98%D0%BD%D1%82%D0%B5%D1%80%D0%B5%D1%81%D1%83%D0%B5%D1%82%20%D0%BF%D0%BE%D0%B4%D0%B3%D0%BE%D1%82%D0%BE%D0%B2%D0%BA%D0%B0%20PRO-%D0%BF%D0%BE%D1%80%D1%82%D1%84%D0%BE%D0%BB%D0%B8%D0%BE%20%D0%B8%20%D0%BA%D0%B0%D1%80%D1%8C%D0%B5%D1%80%D0%BD%D0%B0%D1%8F%20%D0%BA%D0%BE%D0%BD%D1%81%D1%83%D0%BB%D1%8C%D1%82%D0%B0%D1%86%D0%B8%D1%8F%20%D0%B2%20taps." target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-full btn-apple text-[12.5px] font-semibold inline-flex items-center justify-center gap-1.5 shrink-0">
+                <span>Записаться на разбор</span>
+                <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+              </a>
+            </div>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-[12px] text-[#334155]">
+              <div class="p-3 rounded-xl bg-white/85 border border-[#1877F2]/10"><strong class="text-[#0F172A] block mb-0.5">Упаковка кейсов</strong>Как подать цифры и результаты под крупные чеки</div>
+              <div class="p-3 rounded-xl bg-white/85 border border-[#1877F2]/10"><strong class="text-[#0F172A] block mb-0.5">Закрытие пробелов</strong>Каких работ не хватает и как быстро их добрать</div>
+              <div class="p-3 rounded-xl bg-white/85 border border-[#1877F2]/10"><strong class="text-[#0F172A] block mb-0.5">Карьерная стратегия</strong>Переход от разовых заказов к B2B-клиентам</div>
+              <div class="p-3 rounded-xl bg-white/85 border border-[#1877F2]/10"><strong class="text-[#0F172A] block mb-0.5">Рост и сертификаты</strong>Где прокачаться и какие сертификаты усилят профиль</div>
+            </div>
+          </div>
+
           <div id="cases-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </section>
 
@@ -1391,26 +1414,25 @@
           <div id="reviews-list" class="space-y-3"></div>
         </section>
 
-        <!-- TAB: MARKET (VACANCIES + GIGS + B2B + CO-PROJECTS) -->
+        <!-- TAB: MARKET (SEPARATED VACANCIES vs ONE-OFF ORDERS!) -->
         <section id="tab-market" class="hidden space-y-5 fade">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 class="text-[22px] font-bold text-[#1D1D1F]" data-i18n="mkt_title">Вакансии и Биржа заказов</h2>
-              <p class="text-[13px] text-[#6E6E73]" data-i18n="mkt_sub">Вакансии, разовые заказы, найм бухгалтеров и юристов, со-проекты — 0% комиссии. Заказчикам 2 публикации бесплатно.</p>
+              <h2 id="mkt-heading" class="text-[22px] font-bold text-[#0F172A]">Вакансии</h2>
+              <p id="mkt-subheading" class="text-[13px] text-[#475569]">Полноценные вакансии и долгосрочное сотрудничество — 0% комиссии.</p>
             </div>
-            <button type="button" onclick="openOrderModal()" class="px-4 py-2 rounded-full btn-apple text-[12.5px] font-medium" data-i18n="mkt_post_btn">Разместить по стандарту</button>
+            <button type="button" onclick="openOrderModal()" class="px-4 py-2.5 rounded-full btn-apple text-[12.5px] font-semibold" data-i18n="mkt_post_btn">Разместить по стандарту</button>
           </div>
 
           <!-- Plan Limit Notice (Free plan) -->
-          <div id="mkt-lock-banner" class="hidden p-4 rounded-2xl bg-white border border-[#0071E3]/30 flex flex-wrap items-center justify-between gap-3">
-            <div class="text-[13px] text-[#1D1D1F]" data-i18n="mkt_lock_text">На Free заказчикам доступно 2 бесплатные публикации, а просмотр открыт всем. Для откликов на заказы выберите Basic или PRO.</div>
-            <button type="button" onclick="openPlanModal()" class="px-4 py-1.5 rounded-full btn-apple text-[12px] font-medium" data-i18n="mkt_lock_btn">Выбрать тариф</button>
+          <div id="mkt-lock-banner" class="hidden p-4 rounded-2xl bg-white border border-[#1877F2]/25 flex flex-wrap items-center justify-between gap-3">
+            <div class="text-[13px] text-[#0F172A]" data-i18n="mkt_lock_text">На Free заказчикам доступно 2 бесплатные публикации, а просмотр открыт всем. Для откликов на заказы выберите Basic или PRO.</div>
+            <button type="button" onclick="openPlanModal()" class="px-4 py-1.5 rounded-full btn-apple text-[12px] font-semibold" data-i18n="mkt_lock_btn">Выбрать тариф</button>
           </div>
 
-          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-            <div class="seg-track overflow-x-auto max-w-full no-scrollbar">
-              <button type="button" onclick="setMarketSection('all')" id="ms-all" class="seg-btn active" data-i18n="mkt_sec_all">Все разделы</button>
-              <button type="button" onclick="setMarketSection('vacancy')" id="ms-vacancy" class="seg-btn" data-i18n="mkt_sec_vacancy">Вакансии</button>
+          <div class="flex flex-col gap-3">
+            <div id="mkt-subtabs" class="seg-track overflow-x-auto max-w-full no-scrollbar">
+              <button type="button" onclick="setMarketSection('vacancy')" id="ms-vacancy" class="seg-btn active" data-i18n="mkt_sec_vacancy">Вакансии</button>
               <button type="button" onclick="setMarketSection('order')" id="ms-order" class="seg-btn" data-i18n="mkt_sec_order">Разовые заказы</button>
               <button type="button" onclick="setMarketSection('specialist')" id="ms-specialist" class="seg-btn" data-i18n="mkt_sec_specialist">Бухгалтер / Юрист</button>
               <button type="button" onclick="setMarketSection('coproject')" id="ms-coproject" class="seg-btn" data-i18n="mkt_sec_coproject">Команды и Со-проекты</button>
@@ -1474,30 +1496,35 @@
           </div>
 
           <div class="grid md:grid-cols-2 gap-5">
-            <div class="apple-card rounded-[24px] p-6 space-y-2.5">
+            <div class="glass-card rounded-[24px] p-6 space-y-2.5">
               <span class="icon-chip icon-chip-accent"><i data-lucide="layers" class="w-4 h-4"></i></span>
-              <h3 class="font-bold text-[16px] text-[#1D1D1F]" data-i18n="ads_c1_t">Подписка на платформу TAPS</h3>
-              <p class="text-[13px] text-[#6E6E73] leading-relaxed" data-i18n="ads_c1_d">Доступ к кабинету автоматизации, аналитике и валидации adcode (включён 1 РК в PRO или 3–6 РК в Business).</p>
-              <div id="ads-plan-status" class="pt-1 text-[12.5px] font-semibold text-[#0071E3]">Активен 1 рекламный кабинет (тариф PRO)</div>
+              <h3 class="font-bold text-[16px] text-[#0F172A]" data-i18n="ads_c1_t">Запуск рекламной кампании TAPS Ads</h3>
+              <p class="text-[13px] text-[#475569] leading-relaxed" data-i18n="ads_c1_d">Мы не передаём сторонние рекламные кабинеты — запуск идёт через единый нишевой кабинет TAPS. В тариф PRO включён запуск 1 рекламной кампании, в Business — 3–6 кампаний.</p>
+              <div id="ads-plan-status" class="pt-1 text-[12.5px] font-semibold text-[#1877F2]">Включён запуск 1 рекламной кампании (тариф PRO)</div>
             </div>
 
-            <div class="apple-card rounded-[24px] p-6 space-y-2.5">
+            <div class="glass-card rounded-[24px] p-6 space-y-2.5">
               <span class="icon-chip"><i data-lucide="wallet" class="w-4 h-4"></i></span>
-              <h3 class="font-bold text-[16px] text-[#1D1D1F]" data-i18n="ads_c2_t">Отдельный рекламный бюджет Meta</h3>
-              <p class="text-[13px] text-[#6E6E73] leading-relaxed" data-i18n="ads_c2_d">Бюджет на открут оплачивается отдельно (725 ₸/токен, минимум 70 токенов) — вы всегда видите чистую сумму на рекламу.</p>
+              <h3 class="font-bold text-[16px] text-[#0F172A]" data-i18n="ads_c2_t">Отдельный рекламный бюджет Meta</h3>
+              <p class="text-[13px] text-[#475569] leading-relaxed" data-i18n="ads_c2_d">Бюджет на открут оплачивается отдельно (725 ₸/токен, минимум 70 токенов) — вы всегда видите чистую сумму на рекламу.</p>
               <div class="pt-1 flex items-center justify-between gap-2">
-                <span class="text-[13px] font-bold text-[#1D1D1F]">Баланс: <span id="ads-balance" class="text-[#0071E3] tabular-nums">120</span> токенов</span>
+                <span class="text-[13px] font-bold text-[#0F172A]">Баланс: <span id="ads-balance" class="text-[#1877F2] tabular-nums">0</span> токенов</span>
                 <button type="button" onclick="topUpTokens()" class="px-3.5 py-1.5 rounded-full btn-ghost text-[12px] font-medium" data-i18n="ads_topup_btn">Пополнить рекламный бюджет</button>
               </div>
             </div>
           </div>
 
-          <div class="apple-card rounded-[24px] p-6 space-y-4">
-            <div class="font-bold text-[15px] text-[#1D1D1F]">Запуск Reels по adcode (без доступа к паролю Instagram)</div>
-            <div class="grid sm:grid-cols-3 gap-3">
-              <input id="ads-code" type="text" placeholder="Instagram Partnership Ad Code" value="IG-ADCODE-9842-TAPS" class="apple-input" />
+          <div class="glass-card rounded-[24px] p-6 space-y-4">
+            <div class="font-bold text-[15px] text-[#0F172A]">Запуск кампании по adcode (трафик на ваш QR-профиль taps или WhatsApp)</div>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <select id="ads-dest" class="apple-input">
+                <option value="qr_profile">Вести на мой публичный QR-профиль taps</option>
+                <option value="whatsapp">Вести на мой WhatsApp</option>
+                <option value="telegram">Вести на мой Telegram</option>
+              </select>
+              <input id="ads-code" type="text" placeholder="Instagram Partnership Ad Code" value="" class="apple-input" />
               <input id="ads-tokens" type="number" min="70" value="70" class="apple-input tabular-nums" placeholder="Токены (мин. 70)" />
-              <button type="button" onclick="launchAdCampaign()" class="rounded-full btn-apple text-[13px] font-medium px-5" data-i18n="ads_launch_btn">Проверить баланс и запустить</button>
+              <button type="button" onclick="launchAdCampaign()" class="rounded-full btn-apple text-[13px] font-semibold px-5" data-i18n="ads_launch_btn">Запустить кампанию</button>
             </div>
           </div>
         </section>
@@ -2095,12 +2122,12 @@
   <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full bg-[#0F172A]/95 backdrop-blur-md text-white text-[13px] font-medium shadow-xl max-w-[90vw] text-center"></div>
 
   <!-- Classic Modular Scripts (Cache-busted for instant Telegram Mini App updates!) -->
-  <script src="js/config.js?v=20261230l"></script>
-  <script src="js/state.js?v=20261230l"></script>
-  <script src="js/visuals.js?v=20261230l"></script>
-  <script src="js/i18n.js?v=20261230l"></script>
-  <script src="js/documents.js?v=20261230l"></script>
-  <script src="js/app.js?v=20261230l"></script>
-  <script src="js/backend.js?v=20261230l"></script>
+  <script src="js/config.js?v=20261230m"></script>
+  <script src="js/state.js?v=20261230m"></script>
+  <script src="js/visuals.js?v=20261230m"></script>
+  <script src="js/i18n.js?v=20261230m"></script>
+  <script src="js/documents.js?v=20261230m"></script>
+  <script src="js/app.js?v=20261230m"></script>
+  <script src="js/backend.js?v=20261230m"></script>
 </body>
 </html>

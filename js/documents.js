@@ -746,7 +746,7 @@ window.TAPS_DOCS = (function () {
           <style>
             .kz-paper { min-width: 0 !important; width: 100% !important; background:#FFFFFF !important; color:#000000 !important; }
             .kz-tbl { width: 100%; border-collapse: collapse; }
-            .kz-tbl th, .kz-tbl td { border: 1px solid #000000; padding: 4px 6px; vertical-align: top; color:#000000; }
+            .kz-tbl th, .kz-tbl td { border: 0.75px solid #000000; padding: 3px 5px; vertical-align: top; color:#000000; }
             .kz-tbl th { font-weight: 700; text-align: center; }
           </style>
           ${bodyHtml}
