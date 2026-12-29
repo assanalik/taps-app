@@ -740,9 +740,9 @@ window.TAPS_DOCS = (function () {
     const fileName = `${title}.pdf`;
 
     if (typeof window !== 'undefined' && typeof window.html2pdf === 'function') {
-      const wrapWidth = isAvr ? 1040 : 740;
+      const wrapWidth = isAvr ? 980 : 680;
       const htmlString = `
-        <div style="width:${wrapWidth}px; background:#FFFFFF; color:#000000; padding:14px; font-family:Arial, 'Helvetica Neue', sans-serif; box-sizing:border-box;">
+        <div style="width:${wrapWidth}px; background:#FFFFFF; color:#000000; padding:6px; font-family:Arial, 'Helvetica Neue', sans-serif; box-sizing:border-box;">
           <style>
             .kz-paper { min-width: 0 !important; width: 100% !important; background:#FFFFFF !important; color:#000000 !important; }
             .kz-tbl { width: 100%; border-collapse: collapse; }
