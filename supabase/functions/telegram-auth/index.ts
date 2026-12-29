@@ -164,10 +164,19 @@ Deno.serve(async (req) => {
     let targetEmail = `tg${tgUser.id}@${SYNTHETIC_EMAIL_DOMAIN}`;
     let isNew = false;
 
-    const { data: existing } = await admin.from('profiles').select('id').eq('telegram_id', tgUser.id).maybeSingle();
+    const { data: existing } = await admin.from('profiles').select('id, first_name, last_name, telegram_username, telegram_url').eq('telegram_id', tgUser.id).maybeSingle();
     if (existing) {
       const { data: u } = await admin.auth.admin.getUserById(existing.id);
       if (u?.user?.email) targetEmail = u.user.email;
+      // Non-destructive auto-fill: populate empty profile fields only, never overwrite user edits
+      const patch: Record<string, unknown> = {};
+      if (!existing.first_name && tgUser.first_name) patch.first_name = tgUser.first_name;
+      if (!existing.last_name && tgUser.last_name) patch.last_name = tgUser.last_name;
+      if (!existing.telegram_username && tgUser.username) patch.telegram_username = tgUser.username;
+      if (!existing.telegram_url && tgUser.username) patch.telegram_url = 'https://t.me/' + tgUser.username.replace(/^@/, '');
+      if (Object.keys(patch).length > 0) {
+        await admin.from('profiles').update(patch).eq('id', existing.id);
+      }
     } else {
       const { error: createErr } = await admin.auth.admin.createUser({
         email: targetEmail,
@@ -176,6 +185,9 @@ Deno.serve(async (req) => {
           provider: 'telegram',
           telegram_id: tgUser.id,
           telegram_username: tgUser.username ?? null,
+          first_name: tgUser.first_name ?? '',
+          last_name: tgUser.last_name ?? '',
+          language_code: tgUser.language_code ?? 'ru',
           full_name: fullName || tgUser.username || `Telegram ${tgUser.id}`,
           avatar_url: tgUser.photo_url ?? null
         }
@@ -192,11 +204,25 @@ Deno.serve(async (req) => {
     if (linkErr || !link?.properties?.hashed_token) throw linkErr ?? new Error('Cannot create session link');
 
     const anon = createClient(SUPABASE_URL, ANON_KEY, { auth: { persistSession: false } });
-    const { data: sess, error: otpErr } = await anon.auth.verifyOtp({
-      type: 'magiclink',
+    let sessData = null;
+    let otpErr = null;
+    const v1 = await anon.auth.verifyOtp({
+      type: 'email',
       token_hash: link.properties.hashed_token
     });
-    if (otpErr || !sess?.session) throw otpErr ?? new Error('Cannot create session');
+    sessData = v1.data;
+    otpErr = v1.error;
+    if ((otpErr || !sessData?.session) && link.properties.email_otp) {
+      const v2 = await anon.auth.verifyOtp({
+        type: 'email',
+        email: targetEmail,
+        token: link.properties.email_otp
+      });
+      sessData = v2.data;
+      otpErr = v2.error;
+    }
+    if (otpErr || !sessData?.session) throw otpErr ?? new Error('Cannot create session');
+    const sess = sessData;
 
     if (isNew) {
       await notifyGoogleScript('new_registration', {

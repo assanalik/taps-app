@@ -51,13 +51,14 @@
   }
   function redirectUrl() { return window.location.origin + window.location.pathname; }
 
-  // Telegram Mini App look & feel
+  // Telegram Mini App look & feel + disable vertical swipe-to-close so scrolling A4 docs never collapses the app
   if (tg) {
     try {
       tg.ready();
       tg.expand();
-      if (tg.setHeaderColor) tg.setHeaderColor('#FFFFFF');
-      if (tg.setBackgroundColor) tg.setBackgroundColor('#F5F5F7');
+      if (typeof tg.disableVerticalSwipes === 'function') tg.disableVerticalSwipes();
+      if (tg.setHeaderColor) tg.setHeaderColor('#F4F8FF');
+      if (tg.setBackgroundColor) tg.setBackgroundColor('#F4F8FF');
     } catch (_) {}
   }
 
@@ -171,21 +172,32 @@
       S.slug = p.slug || S.slug;
       S.role = p.role || S.role;
       S.plan = p.plan || 'free';
+      S.planExpiresAt = p.plan_expires_at || null;
+      S.isAdmin = !!p.is_admin;
       S.avatarUrl = p.avatar_url || '';
       S.attested = !!p.attested;
       S.attestScore = p.attest_score || '';
       S.primaryAuth = p.telegram_id ? 'Telegram' : (identities.includes('google') ? 'Google' : 'Email');
       S.linked = { Telegram: !!p.telegram_id, Google: identities.includes('google'), Email: !!realEmail };
 
+      const adminLink = $('dnav-admin-crm');
+      if (adminLink) adminLink.classList.toggle('hidden', !S.isAdmin);
+
       const r = req.data || {};
       S.supName = r.sup_name || '';
       S.supAddr = r.sup_addr || '';
       S.supBin = r.sup_bin || '';
-      S.supKbe = r.sup_kbe || '17';
+      S.supKbe = r.sup_kbe || '19';
       S.supIban = r.sup_iban || '';
       S.supBank = r.sup_bank || '';
       S.supBik = r.sup_bik || '';
       S.supSigner = r.sup_signer || '';
+      S.entityType = r.entity_type || S.entityType || 'ip';
+      S.taxRegime = r.tax_regime || S.taxRegime || 'simplified_3';
+      if (r.default_vat) {
+        S.vatMode = r.default_vat;
+        if ($('f-vat-mode')) $('f-vat-mode').value = r.default_vat;
+      }
 
       // Real account = 100% real data only (ZERO mock baselines, notifications, orders, or tokens!)
       S.isRealUser = true;
@@ -251,8 +263,7 @@
       $('auth-step-1')?.classList.add('hidden');
       $('auth-step-2')?.classList.remove('hidden');
       if ($('auth-method-pill')) $('auth-method-pill').textContent = `Вход через ${S.primaryAuth}`;
-      if ($('reg-name')) $('reg-name').value = S.displayName;
-      if ($('reg-bin')) $('reg-bin').value = S.supBin;
+      if ($('reg-name')) $('reg-name').value = S.displayName || [S.firstName, S.lastName].filter(Boolean).join(' ');
     } else {
       window.openCabinet('dashboard');
       toast(`С возвращением, ${S.displayName}`);
@@ -330,16 +341,17 @@
       return;
     }
     const name = ($('reg-name')?.value || '').trim() || S.displayName;
-    const bin = ($('reg-bin')?.value || '').replace(/\D/g, '');
+    const parts = name.split(/\s+/).filter(Boolean);
     const { error } = await sb.from('profiles').update({
       display_name: name,
+      first_name: S.firstName || parts[0] || '',
+      last_name: S.lastName || parts.slice(1).join(' ') || '',
       role: S.role,
       lang: S.lang,
       terms_version: C.TERMS_VERSION || '2.0',
       consent_accepted_at: new Date().toISOString()
     }).eq('id', currentUser.id);
     if (error) { toast('Ошибка сохранения профиля: ' + error.message); return; }
-    if (bin.length === 12) await sb.from('requisites').update({ sup_bin: bin }).eq('user_id', currentUser.id);
     await hydrate();
     window.openCabinet('dashboard');
     toast(`Добро пожаловать в taps, ${name}`);
@@ -401,6 +413,9 @@
       sb.from('requisites').update({
         sup_name: S.supName, sup_addr: S.supAddr, sup_bin: S.supBin, sup_kbe: S.supKbe,
         sup_iban: S.supIban, sup_bank: S.supBank, sup_bik: S.supBik, sup_signer: S.supSigner,
+        entity_type: S.entityType || 'ip',
+        tax_regime: S.taxRegime || 'simplified_3',
+        default_vat: S.vatMode || 'none',
         updated_at: new Date().toISOString()
       }).eq('user_id', uid)
     ]);
@@ -595,8 +610,13 @@
     const { data } = await sb.auth.getSession();
     if (data.session) return; // onAuthStateChange(INITIAL_SESSION) will hydrate
     if (inTelegram && !/^#pro\//.test(window.location.hash || '')) {
-      // Opened from the Telegram bot: sign in silently by Telegram ID
-      await telegramAuth({ initData: tg.initData }, 'login'); // onAuthStateChange → onSignedIn
+      const loader = $('auth-loading-banner');
+      if (loader) loader.classList.remove('hidden');
+      try {
+        await telegramAuth({ initData: tg.initData }, 'login');
+      } finally {
+        if (loader) loader.classList.add('hidden');
+      }
     }
   });
 })();

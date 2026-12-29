@@ -17,8 +17,8 @@
   const DU = window.TAPS_DATE_UTILS;
 
   const PLAN_META = {
-    free:     { name: 'Free',     month: '0 ₸',       year: '0 ₸',       cases: 2,        docs: 1,        apps: 0,        clientPosts: 2,        ads: 'Не включён' },
-    basic:    { name: 'Basic',    month: '4 900 ₸',   year: '3 920 ₸',   cases: 10,       docs: 5,        apps: 10,       clientPosts: 10,       ads: 'Не включён' },
+    free:     { name: 'Free',     month: '0 ₸',       year: '0 ₸',       cases: 2,        docs: 3,        apps: 0,        clientPosts: 2,        ads: 'Не включён' },
+    basic:    { name: 'Basic',    month: '4 900 ₸',   year: '3 920 ₸',   cases: 10,       docs: 15,       apps: 10,       clientPosts: 10,       ads: 'Не включён' },
     pro:      { name: 'PRO',      month: '12 900 ₸',  year: '10 320 ₸',  cases: Infinity, docs: Infinity, apps: Infinity, clientPosts: Infinity, ads: '1 рекламный кабинет' },
     business: { name: 'Business', month: '24 900 ₸',  year: '19 920 ₸',  cases: Infinity, docs: Infinity, apps: Infinity, clientPosts: Infinity, ads: '3–6 рекламных кабинетов' }
   };
@@ -767,9 +767,105 @@
     renderDocs();
   };
 
-  window.setKnpPreset = function (code) {
-    if ($('f-knp')) $('f-knp').value = code;
+  window.setDocScaleMode = function (mode) {
+    S.docScaleMode = mode === 'full' ? 'full' : 'fit';
+    if ($('btn-scale-fit')) $('btn-scale-fit').classList.toggle('active', S.docScaleMode === 'fit');
+    if ($('btn-scale-full')) $('btn-scale-full').classList.toggle('active', S.docScaleMode === 'full');
+    window.saveTapsState();
+    applyDocPreviewScale();
+  };
+
+  function applyDocPreviewScale() {
+    const shell = $('doc-preview-shell');
+    const prev = $('doc-preview');
+    if (!shell || !prev) return;
+    const paper = prev.querySelector('.kz-paper');
+    if (!paper) {
+      prev.style.transform = '';
+      prev.style.width = '';
+      prev.style.height = '';
+      return;
+    }
+    const mode = S.docScaleMode || 'fit';
+    const naturalWidth = S.activeDoc === 'avr' ? 900 : 680;
+    if (mode === 'full') {
+      prev.style.transform = '';
+      prev.style.width = naturalWidth + 'px';
+      prev.style.height = '';
+      return;
+    }
+    const avail = Math.max(260, shell.clientWidth - 28);
+    if (avail < naturalWidth) {
+      const scale = Math.max(0.32, Math.min(1, avail / naturalWidth));
+      prev.style.width = naturalWidth + 'px';
+      prev.style.transform = `scale(${scale.toFixed(3)})`;
+      requestAnimationFrame(() => {
+        const h = Math.ceil(paper.scrollHeight * scale) + 12;
+        prev.style.height = h + 'px';
+      });
+    } else {
+      prev.style.transform = '';
+      prev.style.width = '';
+      prev.style.height = '';
+    }
+  }
+
+  function renderContractBuilderControls() {
+    const panel = $('contract-builder-panel');
+    if (!panel) return;
+    panel.classList.toggle('hidden', S.activeDoc !== 'contract');
+    if (S.activeDoc !== 'contract') return;
+
+    const svcKey = S.contractService || 'target';
+    if ($('cb-service')) $('cb-service').value = svcKey;
+    if ($('cb-custom') && $('cb-custom').value !== (S.contractCustomClauses || '')) {
+      $('cb-custom').value = S.contractCustomClauses || '';
+    }
+    const svc = (D.CONTRACT_SERVICES && D.CONTRACT_SERVICES[svcKey]) || null;
+    if ($('cb-base-summary') && svc) {
+      $('cb-base-summary').innerHTML = `<div class="font-semibold text-[#0F172A] mb-1">Базовые регламенты (${esc(svc.label)}):</div>` +
+        svc.base.map(line => `<div>• ${esc(line)}</div>`).join('');
+    }
+    const deepBox = $('cb-deep-list');
+    if (deepBox && D.CONTRACT_DEEP_CLAUSES) {
+      const selected = new Set(Array.isArray(S.contractDeepClauses) ? S.contractDeepClauses : []);
+      deepBox.innerHTML = Object.keys(D.CONTRACT_DEEP_CLAUSES).map(k => {
+        const item = D.CONTRACT_DEEP_CLAUSES[k];
+        return `
+          <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white border border-[#1877F2]/12 cursor-pointer text-[12px] text-[#334155]">
+            <input type="checkbox" ${selected.has(k) ? 'checked' : ''} onchange="toggleContractDeepClause('${k}', this.checked)" class="mt-0.5 accent-[#1877F2]" />
+            <span><strong class="text-[#0F172A]">${esc(item.title)}</strong></span>
+          </label>`;
+      }).join('');
+    }
+  }
+
+  window.onContractServiceChange = function () {
+    S.contractService = $('cb-service')?.value || 'target';
+    window.saveTapsState();
+    renderContractBuilderControls();
     renderDocs();
+  };
+
+  window.toggleContractDeepClause = function (key, checked) {
+    const set = new Set(Array.isArray(S.contractDeepClauses) ? S.contractDeepClauses : []);
+    if (checked) set.add(key); else set.delete(key);
+    S.contractDeepClauses = Array.from(set);
+    window.saveTapsState();
+    renderDocs();
+  };
+
+  window.onContractCustomChange = function () {
+    S.contractCustomClauses = $('cb-custom')?.value || '';
+    window.saveTapsState();
+    renderDocs();
+  };
+
+  window.openEsfModal = function () {
+    const body = $('esf-modal-body');
+    if (body) body.innerHTML = D.buildEsfCheatSheetHtml(S, collectDocForm());
+    $('esf-modal')?.classList.remove('hidden');
+    refreshIcons();
   };
 
   function renderDocItemsEditor() {
@@ -845,11 +941,12 @@
   }
 
   window.setDocMode = function (mode) {
-    S.activeDoc = mode;
-    ['invoice', 'avr', 'contract', 'esf'].forEach(m => {
+    S.activeDoc = ['invoice', 'avr', 'contract'].includes(mode) ? mode : 'invoice';
+    ['invoice', 'avr', 'contract'].forEach(m => {
       const btn = $('btn-doc-' + m);
-      if (btn) btn.classList.toggle('active', m === mode);
+      if (btn) btn.classList.toggle('active', m === S.activeDoc);
     });
+    renderContractBuilderControls();
     renderDocs();
     window.saveTapsState();
   };
@@ -860,10 +957,13 @@
     const reqAlert = $('docs-req-alert');
     if (reqAlert) reqAlert.classList.toggle('hidden', !!(S.supName && S.supBin));
     const d = collectDocForm();
+    const vat = D.getVatInfo(d);
     if ($('f-doc-date') && !$('f-doc-date').value) $('f-doc-date').value = d.dateIso;
     if ($('f-vat-mode')) $('f-vat-mode').value = d.vatMode;
+    if ($('doc-vat-pill')) $('doc-vat-pill').textContent = vat.statusText;
+    if ($('doc-live-total')) $('doc-live-total').textContent = `${Number(d.total || 0).toLocaleString('ru-RU')} ₸`;
 
-    const pm = PLAN_META[S.plan] || PLAN_META.pro;
+    const pm = PLAN_META[S.plan] || PLAN_META.free;
     if ($('doc-usage-pill')) {
       $('doc-usage-pill').textContent = pm.docs === Infinity
         ? `${pm.name} • Безлимит`
@@ -872,8 +972,16 @@
 
     if (S.activeDoc === 'avr') prev.innerHTML = D.buildAvrHtml(S, d);
     else if (S.activeDoc === 'contract') prev.innerHTML = D.buildContractHtml(S, d);
-    else if (S.activeDoc === 'esf') prev.innerHTML = D.buildEsfCheatSheetHtml(S, d);
     else prev.innerHTML = D.buildInvoiceHtml(S, d);
+
+    renderContractBuilderControls();
+    applyDocPreviewScale();
+  };
+
+  window.exportDocHtml = function () {
+    if (!checkDocExportCap()) return;
+    D.downloadPrintableHtml(S, collectDocForm(), S.activeDoc);
+    showToast('Готовый A4-документ (.html) скачан — откройте и сохраните в PDF');
   };
 
   function checkDocExportCap() {
@@ -1166,6 +1274,24 @@
   /* ------------------------------------------------------------------------
      PORTFOLIO, REAL SCANNABLE QR & PUBLIC PROFILE
      ------------------------------------------------------------------------ */
+  function buildCaseMediaEmbed(mediaUrl, category, metric) {
+    const raw = String(mediaUrl || '').trim();
+    if (raw) {
+      const igMatch = raw.match(/instagram\.com\/(?:reel|reels|p)\/([A-Za-z0-9_-]+)/i);
+      if (igMatch) {
+        return `<div class="w-full h-[320px] bg-white border-b border-[#1877F2]/10 overflow-hidden"><iframe src="https://www.instagram.com/reel/${esc(igMatch[1])}/embed/" class="w-full h-full border-0" loading="lazy" allowfullscreen></iframe></div>`;
+      }
+      const ytMatch = raw.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/i);
+      if (ytMatch) {
+        return `<div class="w-full h-48 bg-black border-b border-[#1877F2]/10 overflow-hidden"><iframe src="https://www.youtube.com/embed/${esc(ytMatch[1])}" class="w-full h-full border-0" loading="lazy" allowfullscreen></iframe></div>`;
+      }
+      if (/\.(mp4|webm)(\?|$)/i.test(raw)) {
+        return `<div class="w-full h-48 bg-black border-b border-[#1877F2]/10 overflow-hidden"><video src="${esc(raw)}" controls playsinline preload="metadata" class="w-full h-full object-cover"></video></div>`;
+      }
+    }
+    return `<div class="h-36 bg-[#F4F8FF] border-b border-[#1877F2]/10 overflow-hidden">${V.buildCaseCoverSvg(category, metric)}</div>`;
+  }
+
   function renderPortfolio() {
     const url = V.getProfileShareUrl(S.slug);
     if ($('folio-url')) $('folio-url').textContent = url.replace(/^https?:\/\//, '');
@@ -1173,20 +1299,24 @@
 
     const grid = $('cases-grid');
     if (!grid) return;
-    grid.innerHTML = S.cases.map(c => `
-      <article class="apple-card apple-card-hover rounded-[22px] overflow-hidden flex flex-col justify-between">
+    grid.innerHTML = S.cases.length ? S.cases.map(c => `
+      <article class="glass-card apple-card-hover rounded-[22px] overflow-hidden flex flex-col justify-between">
         <div>
-          <div class="h-36 bg-[#F5F5F7] border-b border-black/[0.06] overflow-hidden">${V.buildCaseCoverSvg(c.category, c.metric)}</div>
+          ${buildCaseMediaEmbed(c.mediaUrl, c.category, c.metric)}
           <div class="p-5 space-y-2">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <span class="px-2.5 py-0.5 rounded-full pill-accent text-[10.5px] font-semibold">${esc(c.badge)}</span>
-              <span class="px-2.5 py-0.5 rounded-full pill-neutral text-[10.5px] font-medium">${esc(c.metric)}</span>
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2.5 py-0.5 rounded-full pill-accent text-[10.5px] font-semibold">${esc(c.badge)}</span>
+                <span class="px-2.5 py-0.5 rounded-full pill-neutral text-[10.5px] font-medium">${esc(c.metric)}</span>
+                ${c.period ? `<span class="px-2.5 py-0.5 rounded-full pill-emerald text-[10.5px] font-medium">${esc(c.period)}</span>` : ''}
+              </div>
+              <button type="button" onclick="openCaseModal('${esc(c.id)}')" class="text-[11px] font-semibold text-[#1877F2] hover:underline">Изменить</button>
             </div>
-            <h3 class="font-bold text-[15px] text-[#1D1D1F] leading-snug">${esc(c.title)}</h3>
-            <p class="text-[12.5px] text-[#6E6E73] leading-relaxed">${esc(c.desc)}</p>
+            <h3 class="font-bold text-[15px] text-[#0F172A] leading-snug">${esc(c.title)}</h3>
+            <p class="text-[12.5px] text-[#475569] leading-relaxed">${esc(c.desc)}</p>
           </div>
         </div>
-      </article>`).join('');
+      </article>`).join('') : `<div class="sm:col-span-2 lg:col-span-3 glass-card rounded-[22px] p-8 text-center text-[13px] text-[#475569]">Кейсов пока нет — нажмите «+ Добавить кейс», чтобы загрузить проекты и Reels для клиентов.</div>`;
     updateDashboardKpis();
   }
 
@@ -1209,13 +1339,32 @@
     showToast('Локальная сверка БИН/ИИН пройдена (0 байт отправлено на сервер)');
   };
 
-  window.openCaseModal = function () {
-    const pm = PLAN_META[S.plan] || PLAN_META.pro;
-    if (S.cases.length >= pm.cases) {
-      showToast(`На тарифе ${pm.name} доступно до ${pm.cases} кейсов — перейдите на Basic или PRO`);
-      openPlanModal();
-      return;
+  window.toggleCasePeriodFields = function () {
+    const cat = $('nc-cat')?.value || 'video';
+    const row = $('nc-period-row');
+    if (row) row.classList.toggle('hidden', !(cat === 'target' || cat === 'smm'));
+  };
+
+  window.openCaseModal = function (editId) {
+    const existing = editId ? S.cases.find(x => String(x.id) === String(editId)) : null;
+    if (!existing) {
+      const pm = PLAN_META[S.plan] || PLAN_META.free;
+      if (S.cases.length >= pm.cases) {
+        showToast(`На тарифе ${pm.name} доступно до ${pm.cases} кейсов — перейдите на Basic или PRO`);
+        openPlanModal();
+        return;
+      }
     }
+    if ($('nc-edit-id')) $('nc-edit-id').value = existing ? existing.id : '';
+    if ($('nc-title')) $('nc-title').value = existing ? existing.title.split(' • ')[0] : '';
+    if ($('nc-client')) $('nc-client').value = existing ? (existing.client || '') : '';
+    if ($('nc-cat')) $('nc-cat').value = existing ? (existing.category || 'video') : 'video';
+    if ($('nc-metric')) $('nc-metric').value = existing ? (existing.metric || '') : '';
+    if ($('nc-media-url')) $('nc-media-url').value = existing ? (existing.mediaUrl || '') : '';
+    if ($('nc-desc')) $('nc-desc').value = existing ? (existing.desc || '') : '';
+    if ($('nc-period-from')) $('nc-period-from').value = existing ? (existing.periodFrom || '') : '';
+    if ($('nc-period-to')) $('nc-period-to').value = existing ? (existing.periodTo || '') : '';
+    toggleCasePeriodFields();
     $('case-modal')?.classList.remove('hidden');
   };
 
@@ -1226,20 +1375,36 @@
       showToast('Заполните название проекта и клиента');
       return;
     }
-    S.cases.unshift({
-      id: 'c-' + Date.now(),
-      category: $('nc-cat')?.value || 'video',
+    const cat = $('nc-cat')?.value || 'video';
+    const pFrom = (cat === 'target' || cat === 'smm') ? ($('nc-period-from')?.value || '') : '';
+    const pTo = (cat === 'target' || cat === 'smm') ? ($('nc-period-to')?.value || '') : '';
+    const period = pFrom ? (pTo ? `${pFrom} — ${pTo}` : `с ${pFrom}`) : '';
+    const editId = $('nc-edit-id')?.value || '';
+    const payload = {
+      category: cat,
       title: `${title} • ${client}`,
       client,
-      badge: 'Подтверждается',
+      badge: 'Кейс taps',
       badgeType: 'email',
       metric: $('nc-metric')?.value?.trim() || 'Стандарт taps',
+      mediaUrl: $('nc-media-url')?.value?.trim() || '',
+      periodFrom: pFrom,
+      periodTo: pTo,
+      period,
       desc: $('nc-desc')?.value?.trim() || 'Выполнено в рамках стандарта taps.'
-    });
+    };
+    const existing = editId ? S.cases.find(x => String(x.id) === String(editId)) : null;
+    if (existing) {
+      Object.assign(existing, payload);
+    } else {
+      S.cases.unshift(Object.assign({ id: 'c-' + Date.now() }, payload));
+    }
+    if ($('nc-media-url')) $('nc-media-url').value = '';
+    if ($('nc-edit-id')) $('nc-edit-id').value = '';
     window.saveTapsState();
     closeModal('case-modal');
     renderPortfolio();
-    showToast('Новый кейс добавлен в портфолио');
+    showToast(existing ? 'Кейс обновлён' : 'Новый кейс добавлен в портфолио');
   };
 
   window.openPublicProfile = function () {
@@ -1270,12 +1435,15 @@
       $('pub-socials').innerHTML = links.join('');
     }
     if ($('pub-cases')) {
-      $('pub-cases').innerHTML = S.cases.slice(0, 4).map(c => `
-        <div class="p-4 rounded-2xl bg-[#F5F5F7] space-y-1">
-          <div class="text-[11px] font-semibold text-[#0071E3]">${esc(c.badge)} • ${esc(c.metric)}</div>
-          <div class="font-bold text-[13.5px] text-[#1D1D1F]">${esc(c.title)}</div>
-          <div class="text-[12px] text-[#6E6E73]">${esc(c.desc)}</div>
-        </div>`).join('');
+      $('pub-cases').innerHTML = S.cases.length ? S.cases.slice(0, 4).map(c => `
+        <div class="rounded-2xl bg-[#F4F8FF] overflow-hidden border border-[#1877F2]/10">
+          ${c.mediaUrl ? buildCaseMediaEmbed(c.mediaUrl, c.category, c.metric) : ''}
+          <div class="p-4 space-y-1">
+            <div class="text-[11px] font-semibold text-[#1877F2]">${esc(c.badge)} • ${esc(c.metric)}</div>
+            <div class="font-bold text-[13.5px] text-[#0F172A]">${esc(c.title)}</div>
+            <div class="text-[12px] text-[#475569]">${esc(c.desc)}</div>
+          </div>
+        </div>`).join('') : '<div class="sm:col-span-2 text-[12.5px] text-[#64748B]">Кейсы пока не добавлены.</div>';
     }
     $('public-modal')?.classList.remove('hidden');
     refreshIcons();
@@ -1719,7 +1887,15 @@
     if ($('kpi-deals-sub')) $('kpi-deals-sub').textContent = `MRR: ${mrr.toLocaleString('ru-RU')} ₸ / мес`;
     if ($('kpi-orders')) $('kpi-orders').textContent = `${S.orders.length} задач`;
     if ($('kpi-cases')) $('kpi-cases').textContent = `${S.cases.length} кейсов`;
-    if ($('kpi-tokens')) $('kpi-tokens').textContent = `${S.adsTokens} ток.`;
+    const expEl = $('prof-plan-expiry');
+    if (expEl) {
+      if (S.planExpiresAt) {
+        expEl.textContent = `Активен до ${DU.isoToDDMMYYYY(String(S.planExpiresAt).slice(0, 10))}`;
+        expEl.classList.remove('hidden');
+      } else {
+        expEl.classList.add('hidden');
+      }
+    }
 
     const dashDeals = $('dash-active-deals');
     if (dashDeals) {
@@ -1807,4 +1983,7 @@
 
   document.addEventListener('DOMContentLoaded', initAppUI);
   window.addEventListener('hashchange', handleHashRoute);
+  window.addEventListener('resize', () => {
+    if (S.activeTab === 'docs') applyDocPreviewScale();
+  });
 })();

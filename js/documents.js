@@ -466,48 +466,194 @@ window.TAPS_DOCS = (function () {
   }
 
   /**
-   * Advisory Contract with TAPS Regulations (Live date + multi-line + VAT)
+   * Contract Service Presets & Deep Optional Regulations for Contract Constructor
+   */
+  const CONTRACT_SERVICES = {
+    target: {
+      label: 'Таргетированная реклама (Meta / TikTok)',
+      base: [
+        'Исполнитель настраивает структуру рекламных кампаний, тестирует креативы/гипотезы и предоставляет еженедельный отчёт по CPL, CTR и расходу бюджета.',
+        'Рекламный бюджет оплачивается Заказчиком напрямую в рекламный кабинет и не входит в стоимость услуг Исполнителя.',
+        'Определение «1 правка» — одно конкретное изменение в тексте/настройках по утверждённому брифу. Полная смена оффера или посадочной страницы оформляется новым этапом.'
+      ]
+    },
+    video: {
+      label: 'Видеосъёмка, Reels и монтаж',
+      base: [
+        'Исполнитель выполняет съёмку/монтаж, цветокоррекцию, подбор звука и субтитры RU/KZ в рамках утверждённого сценария и раскадровки.',
+        'В базовую стоимость включён согласованный лимит бесплатных правок (по умолчанию 5 шт.). Повторный выезд на локацию и пересъёмка оплачиваются отдельно.',
+        'Исходные материалы (RAW) передаются только при отдельной договорённости; в базу входят готовые смонтированные ролики.'
+      ]
+    },
+    design: {
+      label: 'Дизайн, инфографика Kaspi / WB и упаковка',
+      base: [
+        'Исполнитель разрабатывает макеты строго по утверждённому ТЗ, референсам и техническим требованиям площадки (Kaspi / WB / печать).',
+        'В базовую стоимость включены 2 круга правок в рамках утверждённой концепции. Смена концепции после согласования черновика оплачивается отдельно.',
+        'Исключительные права и исходники (Figma / AI / PDF) переходят к Заказчику после 100% оплаты.'
+      ]
+    },
+    smm: {
+      label: 'SMM-ведение и контент-план',
+      base: [
+        'Исполнитель готовит контент-план, визуальную сетку, тексты и публикации согласно согласованному ежемесячному объёму.',
+        'Согласование контент-плана Заказчиком занимает не более 24 часов; задержка согласования соразмерно сдвигает даты публикаций.',
+        'Ответы в Direct и продажи клиентам выполняются отделом продаж Заказчика, если иное не зафиксировано в договоре.'
+      ]
+    },
+    web: {
+      label: 'Разработка сайта / Web / IT',
+      base: [
+        'Исполнитель реализует функционал строго в рамках согласованного ТЗ, прототипа и адаптивной вёрстки (Desktop + Mobile).',
+        'Домен, хостинг, сторонние API-подписки и платные плагины оплачиваются Заказчиком напрямую.',
+        'После сдачи проекта предоставляется 14 дней гарантийного исправления выявленных багов в рамках исходного ТЗ.'
+      ]
+    },
+    audit: {
+      label: 'Маркетинговый аудит / Презентация / КП',
+      base: [
+        'Исполнитель проводит анализ предоставленных данных, готовит структурированный отчёт/презентацию и проводит финальный разбор.',
+        'Рекомендации носят экспертный характер; фактический бизнес-результат зависит от внедрения рекомендаций командой Заказчика.'
+      ]
+    },
+    custom: {
+      label: 'Универсальные услуги (ИП / ТОО)',
+      base: [
+        'Исполнитель обязуется оказать услуги качественно и в срок в объёме, зафиксированном в перечне позиций настоящего Договора.',
+        'Приёмка услуг оформляется Актом выполненных работ (Форма Р-1) в течение 3 рабочих дней с момента сдачи результата.'
+      ]
+    }
+  };
+
+  const CONTRACT_DEEP_CLAUSES = {
+    nda: {
+      title: 'Конфиденциальность (NDA)',
+      text: 'Стороны обязуются не разглашать третьим лицам коммерческую тайну, доступы к кабинетам, клиентские базы и финансовые показатели друг друга в течение 2 лет после завершения Договора.'
+    },
+    late_fee: {
+      title: 'Ответственность за просрочку оплаты (0,1%/день)',
+      text: 'При нарушении сроков оплаты Заказчиком Исполнитель вправе приостановить оказание услуг до поступления оплаты, а также начислить пеню в размере 0,1% от неоплаченной суммы за каждый день просрочки, но не более 10%.'
+    },
+    platform_limits: {
+      title: 'Защита от блокировок сторонних платформ',
+      text: 'Исполнитель не несёт ответственности за технические сбои, изменение алгоритмов, ограничения или блокировки рекламных кабинетов/аккаунтов со стороны Meta, Google, TikTok, Kaspi и иных сторонних сервисов, а также за конверсию отдела продаж Заказчика.'
+    },
+    urgent_fee: {
+      title: 'Доплата за срочность (+30%) и работу в выходные',
+      text: 'Задачи с требованием сдачи менее чем за 24 часа или в выходные/праздничные дни РК выполняются при согласии Исполнителя с повышающим коэффициентом +30%.'
+    },
+    portfolio_right: {
+      title: 'Право публикации кейса в портфолио',
+      text: 'Исполнитель вправе разместить обезличенные результаты и финальные материалы проекта в своём портфолио taps после официального релиза проекта Заказчиком.'
+    },
+    termination: {
+      title: 'Порядок досрочного расторжения',
+      text: 'Любая из Сторон вправе расторгнуть Договор, уведомив другую Сторону за 5 рабочих дней. При досрочном расторжении Заказчик оплачивает фактически выполненный объём работ; предоплата за выполненные этапы возврату не подлежит.'
+    }
+  };
+
+  /**
+   * Detailed Advisory Contract Builder with Service Presets + Base + Deep + Custom Regulations
    */
   function buildContractHtml(state, d) {
     const rows = getAllRows(d);
     const vat = getVatInfo(d);
     const dt = getDateStrings(d);
     const wordsText = state.lang === 'kk' ? kztToWordsKk(d.total) : kztToWordsRu(d.total);
-    const scopeSummary = rows.map(r => `${r.idx}. ${r.name} (${r.qty} ${r.unit} × ${formatMoney(r.rate)} ₸)`).join('; ');
+    const svcKey = state.contractService || 'target';
+    const svc = CONTRACT_SERVICES[svcKey] || CONTRACT_SERVICES.target;
+    const selectedDeep = Array.isArray(state.contractDeepClauses) ? state.contractDeepClauses : ['nda', 'platform_limits'];
+    const deepItems = selectedDeep.map(k => CONTRACT_DEEP_CLAUSES[k]).filter(Boolean);
+    const customLines = String(state.contractCustomClauses || '')
+      .split(/\r?\n/)
+      .map(s => s.trim())
+      .filter(Boolean);
+
+    const rowsListHtml = rows.map(r => `
+      <tr>
+        <td style="text-align:center;">${r.idx}</td>
+        <td>${esc(r.name)}</td>
+        <td style="text-align:center;">${r.qty} ${esc(r.unit)}</td>
+        <td style="text-align:right;">${formatMoney(r.rate)} ₸</td>
+        <td style="text-align:right; font-weight:700;">${formatMoney(r.sum)} ₸</td>
+      </tr>`).join('');
+
+    const baseListHtml = svc.base.map((txt, i) => `<div>2.${i + 1}. ${esc(txt)}</div>`).join('');
+    const deepHtml = deepItems.length ? `
+      <div style="margin:0 0 10px;">
+        <strong>4. УГЛУБЛЁННЫЕ РЕГЛАМЕНТЫ И ЗАЩИТА СТОРОН</strong><br/>
+        ${deepItems.map((it, i) => `<div>4.${i + 1}. <strong>${esc(it.title)}:</strong> ${esc(it.text)}</div>`).join('')}
+      </div>` : '';
+
+    const customSectionNum = deepItems.length ? 5 : 4;
+    const customHtml = customLines.length ? `
+      <div style="margin:0 0 10px;">
+        <strong>${customSectionNum}. ИНДИВИДУАЛЬНЫЕ РЕГЛАМЕНТЫ СТОРОН</strong><br/>
+        ${customLines.map((line, i) => `<div>${customSectionNum}.${i + 1}. ${esc(line)}</div>`).join('')}
+      </div>` : '';
+
+    const finalSectionNum = customSectionNum + (customLines.length ? 1 : 0);
 
     return `
-      <div class="kz-paper" style="font-size:9.2pt; line-height:1.45; min-width:620px;">
-        <div style="padding:8px 10px; border:1px solid #888; background:#F7F7F8; font-size:8pt; margin-bottom:14px;">
+      <div class="kz-paper" style="font-size:9pt; line-height:1.45; min-width:640px;">
+        <div style="padding:8px 10px; border:1px solid #888; background:#F7F7F8; font-size:7.9pt; margin-bottom:14px;">
           <strong>Рекомендательный шаблон taps:</strong> сформирован для прозрачного понимания объёма, терминов и лимита правок. Юридическую силу документ приобретает после подписания Сторонами в <strong>Uchet.ЭДО, TrustMe, SIGEX</strong> или на бумаге. taps не является стороной договора и не несёт юридической, финансовой или налоговой ответственности.
         </div>
 
-        <div style="text-align:center; font-size:12.5pt; font-weight:700; margin-bottom:4px;">
-          ДОГОВОР ОКАЗАНИЯ УСЛУГ № ${esc(d.docNum)} (С РЕГЛАМЕНТОМ TAPS)
+        <div style="text-align:center; font-size:12pt; font-weight:700; margin-bottom:4px;">
+          ДОГОВОР ВОЗМЕЗДНОГО ОКАЗАНИЯ УСЛУГ № ${esc(d.docNum)}
         </div>
-        <div style="display:flex; justify-content:space-between; font-size:8.8pt; margin-bottom:14px;">
-          <span>г. Алматы</span>
+        <div style="text-align:center; font-size:9pt; color:#333; margin-bottom:10px;">
+          Направление: ${esc(svc.label)} (Регламент стандартов taps)
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:8.8pt; margin-bottom:12px;">
+          <span>г. ${esc(state.city || 'Алматы')}</span>
           <span>${esc(dt.longRu)}</span>
         </div>
 
         <p style="margin:0 0 10px;">
           <strong>${esc(d.buyName)}</strong> (БИН/ИИН ${esc(d.buyBin)}), именуемое далее «Заказчик», с одной стороны, и
-          <strong>${esc(state.supName)}</strong> (БИН/ИИН ${esc(state.supBin)}), именуемое далее «Исполнитель», с другой стороны, заключили настоящий Договор на основе рекомендованного регламента стандартов taps:
+          <strong>${esc(state.supName || state.displayName || 'Исполнитель')}</strong> (БИН/ИИН ${esc(state.supBin || '____________')}), именуемое далее «Исполнитель», с другой стороны, совместно именуемые «Стороны», заключили настоящий Договор о нижеследующем:
         </p>
 
-        <p style="margin:0 0 8px;"><strong>1. ПРЕДМЕТ И ПОНЯТИЙНЫЙ РЕГЛАМЕНТ</strong><br/>
-        1.1. Исполнитель обязуется оказать услуги: <strong>${esc(scopeSummary)}</strong>.<br/>
-        1.2. <em>Определение «1 правка»</em> — одно конкретное изменение по утверждённому брифу. Смена концепции после согласования оформляется новым этапом.<br/>
-        1.3. <em>Бесплатный лимит:</em> в базовую стоимость включено <strong>${d.revFree} бесплатных правок</strong>. Сверх лимита — <strong>${formatMoney(d.revPrice)} ₸</strong> за правку (факт: ${d.revTotal} шт., доплата: ${formatMoney(d.extra)} ₸).</p>
+        <div style="margin:0 0 10px;">
+          <strong>1. ПРЕДМЕТ ДОГОВОРА И ОБЪЁМ УСЛУГ</strong>
+          <table class="kz-tbl" style="font-size:8.2pt; margin:6px 0;">
+            <thead>
+              <tr>
+                <th style="width:6%;">№</th>
+                <th style="width:52%;">Наименование услуги</th>
+                <th style="width:12%;">Объём</th>
+                <th style="width:15%;">Цена</th>
+                <th style="width:15%;">Сумма</th>
+              </tr>
+            </thead>
+            <tbody>${rowsListHtml}</tbody>
+          </table>
+          <div>1.2. Бесплатный лимит правок: <strong>${d.revFree} шт.</strong> Каждая дополнительная правка сверх лимита — <strong>${formatMoney(d.revPrice)} ₸</strong> (факт: ${d.revTotal} шт., доплата: ${formatMoney(d.extra)} ₸).</div>
+        </div>
 
-        <p style="margin:0 0 8px;"><strong>2. ГРАНИЦЫ ОТВЕТСТВЕННОСТИ СТОРОН</strong><br/>
-        2.1. Исполнитель отвечает за соблюдение сроков, качества и объёма, зафиксированных в п. 1.1.<br/>
-        2.2. Исполнитель не несёт ответственности за ограничения сторонних платформ (включая блокировки рекламных кабинетов Meta) и за работу отдела продаж Заказчика.</p>
+        <div style="margin:0 0 10px;">
+          <strong>2. БАЗОВЫЕ РЕГЛАМЕНТЫ TAPS (${esc(svc.label.toUpperCase())})</strong><br/>
+          ${baseListHtml}
+        </div>
 
-        <p style="margin:0 0 12px;"><strong>3. СТОИМОСТЬ И ПОРЯДОК ЗАКРЫТИЯ</strong><br/>
-        3.1. Итоговая стоимость составляет <strong>${formatMoney(d.total)} теңге</strong> (${esc(wordsText)}), <strong>${esc(vat.statusText)}</strong>.<br/>
-        3.2. Оплата производится напрямую на ИИК <strong>${esc(state.supIban)}</strong> (${esc(state.supBank)}, БИК ${esc(state.supBik)}, КНП ${esc(d.knp)}). Закрытие оформляется АВР Форма Р-1 и ЭСФ (при применимости).</p>
+        <div style="margin:0 0 10px;">
+          <strong>3. СТОИМОСТЬ, ВАЛЮТА И ПОРЯДОК ОПЛАТЫ</strong><br/>
+          <div>3.1. Общая стоимость услуг составляет <strong>${formatMoney(d.total)} теңге (KZT)</strong> (${esc(wordsText)}), статус НДС: <strong>${esc(vat.statusText)}</strong>.</div>
+          <div>3.2. Оплата производится напрямую на расчётный счёт Исполнителя: ИИК <strong>${esc(state.supIban || '____________________')}</strong>, ${esc(state.supBank || 'Банк')}, БИК <strong>${esc(state.supBik || '________')}</strong>, КНП <strong>${esc(d.knp)}</strong>.</div>
+          <div>3.3. По факту оказания услуг Стороны подписывают Акт выполненных работ (Форма Р-1) в системе ЭДО (Uchet.ЭДО / TrustMe / SIGEX) или на бумажном носителе.</div>
+        </div>
 
-        <table class="kz-tbl" style="font-size:8.4pt; margin-top:14px;">
+        ${deepHtml}
+        ${customHtml}
+
+        <div style="margin:0 0 12px;">
+          <strong>${finalSectionNum}. ЗАКЛЮЧИТЕЛЬНЫЕ ПОЛОЖЕНИЯ И РЕКВИЗИТЫ СТОРОН</strong><br/>
+          <div>${finalSectionNum}.1. Настоящий Договор регулируется законодательством Республики Казахстан и вступает в силу с момента подписания Сторонами (включая подписание ЭЦП).</div>
+        </div>
+
+        <table class="kz-tbl" style="font-size:8.2pt; margin-top:10px;">
           <tr>
             <td style="width:50%;">
               <strong>ЗАКАЗЧИК:</strong><br/>
@@ -518,10 +664,11 @@ window.TAPS_DOCS = (function () {
             </td>
             <td style="width:50%;">
               <strong>ИСПОЛНИТЕЛЬ:</strong><br/>
-              ${esc(state.supName)}<br/>
-              БИН/ИИН: ${esc(state.supBin)} • ИИК: ${esc(state.supIban)}<br/>
-              Банк: ${esc(state.supBank)} (БИК ${esc(state.supBik)})<br/><br/>
-              Подпись: ___________________ / ${esc(state.supSigner)} /
+              ${esc(state.supName || state.displayName || 'Исполнитель')}<br/>
+              БИН/ИИН: ${esc(state.supBin || '____________')} • КБе: ${esc(state.supKbe || '19')}<br/>
+              ИИК: ${esc(state.supIban || '____________________')}<br/>
+              Банк: ${esc(state.supBank || '________')} (БИК ${esc(state.supBik || '________')})<br/><br/>
+              Подпись: ___________________ / ${esc(state.supSigner || state.displayName || '________')} /
             </td>
           </tr>
         </table>
@@ -701,7 +848,55 @@ window.TAPS_DOCS = (function () {
     return false;
   }
 
+  /**
+   * Direct Standalone Printable A4 HTML File Download (works inside Telegram Mini App WebView!)
+   */
+  function downloadPrintableHtml(state, d, activeDoc) {
+    const mode = activeDoc === 'esf' ? 'invoice' : activeDoc;
+    const isAvr = mode === 'avr';
+    const isContract = mode === 'contract';
+    const bodyHtml = isAvr ? buildAvrHtml(state, d) : (isContract ? buildContractHtml(state, d) : buildInvoiceHtml(state, d));
+    const pageRule = isAvr ? 'size: A4 landscape; margin: 10mm;' : 'size: A4 portrait; margin: 12mm;';
+    const title = isAvr ? `AVR_P1_No_${d.docNum}` : (isContract ? `Dogovor_taps_No_${d.docNum}` : `Schet_1C_No_${d.docNum}`);
+    const fullDoc = `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${esc(title)}</title>
+  <style>
+    @page { ${pageRule} }
+    * { box-sizing: border-box; }
+    body { margin: 16px auto; max-width: ${isAvr ? '1040px' : '780px'}; font-family: Arial, 'Helvetica Neue', sans-serif; color: #000000; background: #FFFFFF; padding: 12px; }
+    .kz-paper { min-width: 0 !important; width: 100%; }
+    .kz-tbl { width: 100%; border-collapse: collapse; }
+    .kz-tbl th, .kz-tbl td { border: 1px solid #000000; padding: 4px 6px; vertical-align: top; }
+    .kz-tbl th { font-weight: 700; text-align: center; }
+    @media print { body { margin: 0; padding: 0; max-width: none; } .no-print { display: none !important; } }
+  </style>
+</head>
+<body>
+  <div class="no-print" style="margin-bottom:14px; padding:10px 14px; background:#F4F8FF; border:1px solid #BFDBFE; border-radius:12px; display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:13px;">
+    <span>Готовый A4-документ taps • Нажмите «Печать / PDF» для сохранения в PDF</span>
+    <button onclick="window.print()" style="padding:8px 16px; border-radius:999px; border:0; background:#1877F2; color:#fff; font-weight:600; cursor:pointer;">Печать / Сохранить PDF</button>
+  </div>
+  ${bodyHtml}
+</body>
+</html>`;
+    const blob = new Blob([fullDoc], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${title}.html`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
   return {
+    CONTRACT_SERVICES,
+    CONTRACT_DEEP_CLAUSES,
     formatMoney,
     kztToWordsRu,
     kztToWordsKk,
@@ -712,6 +907,7 @@ window.TAPS_DOCS = (function () {
     buildContractHtml,
     buildEsfCheatSheetHtml,
     printOfficialDocument,
+    downloadPrintableHtml,
     downloadExcel
   };
 })();

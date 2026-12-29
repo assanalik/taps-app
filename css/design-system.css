@@ -541,3 +541,52 @@ details.faq-item[open] > p {
 /* Progress & Rating Bars */
 .rating-bar-track { height: 7px; border-radius: 999px; background: rgba(24, 119, 242, 0.12); overflow: hidden; }
 .rating-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #2B8BFF 0%, #1877F2 60%, #06B6D4 100%); transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+
+/* ==========================================================================
+   Mobile-First Enhancements: Telegram Mini App Scroll Lock, Bottom Sheets,
+   Touch Targets (>=44px) & A4 Auto-Fit Preview
+   ========================================================================== */
+html, body {
+  overscroll-behavior-y: contain;
+  overflow-x: hidden;
+}
+
+@media (max-width: 639px) {
+  .apple-input,
+  select.apple-input {
+    min-height: 44px;
+    font-size: 16px; /* Prevents iOS auto-zoom on focus */
+  }
+  .apple-input-sm,
+  select.apple-input-sm {
+    min-height: 42px;
+    font-size: 15px;
+  }
+  .btn-apple,
+  .btn-ghost,
+  .btn-subtle {
+    min-height: 42px;
+  }
+  .mobile-sheet-backdrop {
+    align-items: flex-end !important;
+    padding: 0 !important;
+  }
+  .mobile-sheet-panel {
+    border-radius: 26px 26px 0 0 !important;
+    max-height: 90dvh !important;
+    padding-bottom: max(1.5rem, env(safe-area-inset-bottom)) !important;
+  }
+}
+
+.doc-fit-stage {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: visible;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+
+.doc-fit-inner {
+  transform-origin: top left;
+  transition: transform 0.18s ease;
+}

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>taps — Admin CRM</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="css/design-system.css" />
+</head>
+<body class="min-h-screen antialiased text-[#0F172A]">
+
+  <!-- Top Bar -->
+  <header class="sticky top-0 z-40 glass-bar border-b border-[#1877F2]/10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <a href="index.html" class="w-9 h-9 rounded-[11px] taps-logo-mark flex items-center justify-center shrink-0">
+          <svg viewBox="0 0 100 100" class="w-5 h-5" fill="none" aria-hidden="true">
+            <path d="M 78.7 46.0 A 29 29 0 1 1 56.0 21.6" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round"/>
+            <circle cx="50" cy="50" r="11" fill="#FFFFFF"/>
+            <circle cx="71.5" cy="28.5" r="5.5" fill="#FFFFFF"/>
+          </svg>
+        </a>
+        <div class="min-w-0">
+          <div class="font-bold text-[15px] text-[#0F172A] leading-tight truncate">taps Admin CRM</div>
+          <div id="admin-identity" class="text-[11.5px] text-[#475569] truncate">Проверка прав доступа...</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="adminReload()" id="btn-refresh" class="hidden px-3.5 py-2 rounded-full btn-ghost text-[12px] font-semibold inline-flex items-center gap-1.5">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Обновить</span>
+        </button>
+        <a href="index.html" class="px-3.5 py-2 rounded-full btn-subtle text-[12px] font-semibold">В кабинет taps</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+    <!-- Loading State -->
+    <section id="state-loading" class="glass-strong rounded-[26px] p-10 text-center space-y-3">
+      <div class="w-10 h-10 mx-auto rounded-2xl bg-[#EFF5FF] flex items-center justify-center text-[#1877F2]">
+        <i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i>
+      </div>
+      <div class="font-bold text-[16px] text-[#0F172A]">Загрузка Admin CRM...</div>
+      <div class="text-[13px] text-[#475569]">Проверяем сессию Supabase и права администратора на сервере.</div>
+    </section>
+
+    <!-- Sign-in Required State -->
+    <section id="state-auth" class="hidden max-w-md mx-auto glass-strong rounded-[28px] p-7 space-y-5 text-center">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-[#EFF5FF] flex items-center justify-center text-[#1877F2]">
+        <i data-lucide="shield-lock" class="w-6 h-6"></i>
+      </div>
+      <div class="space-y-1">
+        <h1 class="text-[20px] font-bold text-[#0F172A]">Вход в Admin CRM</h1>
+        <p class="text-[13px] text-[#475569]">Войдите под аккаунтом администратора (через Telegram-бота или Google / Email).</p>
+      </div>
+      <div class="space-y-2.5 text-left">
+        <div id="admin-tg-widget" class="flex justify-center"></div>
+        <button type="button" onclick="adminSignInGoogle()" class="w-full py-3 rounded-full btn-ghost text-[13.5px] font-semibold">Войти через Google</button>
+        <div class="flex gap-2 pt-1">
+          <input id="admin-email" type="email" placeholder="admin@email.com" class="apple-input" />
+          <button type="button" onclick="adminSignInEmail()" class="px-4 rounded-full btn-apple text-[13px] font-semibold shrink-0">Войти</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Access Denied State (403) -->
+    <section id="state-denied" class="hidden max-w-lg mx-auto glass-strong rounded-[28px] p-8 text-center space-y-4">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-red-50 flex items-center justify-center text-red-600">
+        <i data-lucide="shield-alert" class="w-6 h-6"></i>
+      </div>
+      <h1 class="text-[20px] font-bold text-[#0F172A]">Доступ ограничен (403)</h1>
+      <p id="denied-reason" class="text-[13.5px] text-[#475569]">Ваш аккаунт не имеет прав администратора (`profiles.is_admin = true`).</p>
+      <div class="flex justify-center gap-2 pt-2">
+        <a href="index.html" class="px-5 py-2.5 rounded-full btn-apple text-[13px] font-semibold">Вернуться в taps</a>
+        <button type="button" onclick="adminSignOut()" class="px-5 py-2.5 rounded-full btn-ghost text-[13px] font-semibold">Сменить аккаунт</button>
+      </div>
+    </section>
+
+    <!-- Main Admin CRM Dashboard -->
+    <section id="state-crm" class="hidden space-y-6 fade">
+      <!-- KPI Row -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+        <div class="glass-card rounded-[22px] p-5 space-y-1">
+          <div class="text-[12px] text-[#475569]">Пользователи</div>
+          <div id="kpi-users" class="text-[26px] font-bold text-[#0F172A] tabular-nums">0</div>
+          <div class="text-[11.5px] text-[#1877F2] font-semibold">Реальные профили Supabase</div>
+        </div>
+        <div class="glass-card rounded-[22px] p-5 space-y-1">
+          <div class="text-[12px] text-[#475569]">Платные подписки</div>
+          <div id="kpi-paid-plans" class="text-[26px] font-bold text-[#10B981] tabular-nums">0</div>
+          <div class="text-[11.5px] text-[#475569]">Basic / PRO / Business</div>
+        </div>
+        <div class="glass-card rounded-[22px] p-5 space-y-1">
+          <div class="text-[12px] text-[#475569]">Сделки CRM</div>
+          <div id="kpi-deals-total" class="text-[26px] font-bold text-[#0F172A] tabular-nums">0</div>
+          <div id="kpi-deals-sum" class="text-[11.5px] text-[#1877F2] font-semibold tabular-nums">0 ₸</div>
+        </div>
+        <div class="glass-card rounded-[22px] p-5 space-y-1">
+          <div class="text-[12px] text-[#475569]">Заказы на бирже</div>
+          <div id="kpi-orders-total" class="text-[26px] font-bold text-[#0F172A] tabular-nums">0</div>
+          <div id="kpi-orders-open" class="text-[11.5px] text-[#10B981] font-semibold">0 открытых</div>
+        </div>
+      </div>
+
+      <!-- Users Filter & Search -->
+      <div class="glass-card rounded-[24px] p-5 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-[18px] font-bold text-[#0F172A]">Пользователи и подписки</h2>
+            <p class="text-[12.5px] text-[#475569]">Управление тарифами, сроками действия и просмотр сделок/заказов каждого клиента.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="f-plan-filter" onchange="renderUsers()" class="apple-input apple-input-sm w-36 bg-white">
+              <option value="all">Все тарифы</option>
+              <option value="free">Free</option>
+              <option value="basic">Basic</option>
+              <option value="pro">PRO</option>
+              <option value="business">Business</option>
+            </select>
+            <input id="f-user-search" type="text" oninput="renderUsers()" placeholder="Имя, @username, Telegram ID..." class="apple-input apple-input-sm w-56 bg-white" />
+          </div>
+        </div>
+
+        <!-- Users List Container (Mobile Cards + Desktop Table) -->
+        <div id="users-container" class="space-y-3"></div>
+      </div>
+
+      <!-- Admin Audit Log -->
+      <div class="glass-card rounded-[24px] p-5 space-y-4">
+        <div>
+          <h2 class="text-[18px] font-bold text-[#0F172A]">Журнал действий администратора (Audit Log)</h2>
+          <p class="text-[12.5px] text-[#475569]">Все изменения подписок фиксируются в `public.admin_audit_logs` с указанием админа, времени и примечания.</p>
+        </div>
+        <div id="audit-log-list" class="space-y-2.5"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Subscription Editor Modal -->
+  <div id="sub-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 mobile-sheet-backdrop">
+    <div class="bg-white rounded-[26px] max-w-md w-full p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto mobile-sheet-panel">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full pill-accent text-[11px] font-semibold">Управление подпиской</span>
+          <h3 id="sub-user-name" class="text-[18px] font-bold text-[#0F172A] mt-1">Пользователь</h3>
+        </div>
+        <button type="button" onclick="closeAdminModal('sub-modal')" class="p-2 rounded-full hover:bg-[#F4F8FF]"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="text-[12px] font-medium text-[#475569] block mb-1">Тарифный план</label>
+          <select id="sub-plan" class="apple-input">
+            <option value="free">Free (0 ₸ — Отключить платную подписку)</option>
+            <option value="basic">Basic (4 900 ₸ / мес)</option>
+            <option value="pro">PRO (12 900 ₸ / мес)</option>
+            <option value="business">Business (24 900 ₸ / мес)</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-[12px] font-medium text-[#475569] block mb-1">Срок действия до (опционально)</label>
+          <input id="sub-expires" type="date" class="apple-input tabular-nums" />
+          <div class="flex flex-wrap gap-1.5 mt-2">
+            <button type="button" onclick="setExpiryPreset(30)" class="px-3 py-1 rounded-full btn-subtle text-[11.5px] font-semibold">+30 дней</button>
+            <button type="button" onclick="setExpiryPreset(90)" class="px-3 py-1 rounded-full btn-subtle text-[11.5px] font-semibold">+90 дней</button>
+            <button type="button" onclick="setExpiryPreset(365)" class="px-3 py-1 rounded-full btn-subtle text-[11.5px] font-semibold">+1 год</button>
+            <button type="button" onclick="disableSubPreset()" class="px-3 py-1 rounded-full bg-red-50 text-red-600 text-[11.5px] font-semibold">Отключить → Free</button>
+          </div>
+        </div>
+        <div>
+          <label class="text-[12px] font-medium text-[#475569] block mb-1">Комментарий для Audit Log</label>
+          <input id="sub-note" type="text" placeholder="Оплата Kaspi / Продление / Тест" class="apple-input" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeAdminModal('sub-modal')" class="px-4 py-2.5 rounded-full btn-ghost text-[13px] font-semibold">Отмена</button>
+        <button type="button" id="sub-save-btn" onclick="saveSubscription()" class="px-5 py-2.5 rounded-full btn-apple text-[13px] font-semibold">Сохранить тариф</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- User Orders & Deals Details Modal -->
+  <div id="details-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 mobile-sheet-backdrop">
+    <div class="bg-white rounded-[26px] max-w-2xl w-full p-6 space-y-4 shadow-2xl max-h-[88vh] overflow-y-auto mobile-sheet-panel">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full pill-accent text-[11px] font-semibold">Детализация клиента</span>
+          <h3 id="det-user-name" class="text-[18px] font-bold text-[#0F172A] mt-1">Заказы и сделки</h3>
+        </div>
+        <button type="button" onclick="closeAdminModal('details-modal')" class="p-2 rounded-full hover:bg-[#F4F8FF]"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="det-body" class="space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="admin-toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[120] px-5 py-3 rounded-full bg-[#0F172A] text-white text-[13px] font-medium shadow-xl"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

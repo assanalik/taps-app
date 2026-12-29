@@ -7,7 +7,11 @@
    ========================================================================== */
 
 (function () {
-  const STORAGE_KEY = 'taps_v2_state_v3';
+  const STORAGE_KEY = 'taps_v2_state_v4';
+  const C = window.TAPS_CONFIG || {};
+  const URL_PARAMS = new URLSearchParams(window.location.search || '');
+  const IS_DEMO_MODE = URL_PARAMS.get('demo') === '1' || !(C.SUPABASE_URL && C.SUPABASE_ANON_KEY);
+  window.TAPS_DEMO_MODE = IS_DEMO_MODE;
 
   function formatDateDDMMYYYY(d) {
     const dt = d instanceof Date ? d : new Date();
@@ -53,7 +57,7 @@
   const todayStr = formatDateDDMMYYYY(new Date());
   const todayIso = formatDateISO(new Date());
 
-  const DEFAULT_STATE = {
+  const DEMO_STATE = {
     lang: 'ru',
     langBannerDismissed: false,
     role: 'freelancer', // 'freelancer' | 'agency' | 'client'
@@ -61,6 +65,8 @@
     attestScore: '100/100',
     attestNiche: 'target',
     plan: 'pro', // 'free' | 'basic' | 'pro' | 'business'
+    planExpiresAt: null,
+    isAdmin: false,
     billing: 'month',
     usage: {
       docsExported: 0,
@@ -68,7 +74,11 @@
       clientPostsMade: 0
     },
     activeNiche: 'target',
-    activeDoc: 'invoice', // 'invoice' | 'avr' | 'contract' | 'esf'
+    activeDoc: 'invoice', // 'invoice' | 'avr' | 'contract'
+    docScaleMode: 'fit', // 'fit' | 'full'
+    contractService: 'target',
+    contractDeepClauses: ['nda', 'late_fee', 'platform_limits'],
+    contractCustomClauses: '',
     activeTab: 'dashboard',
     primaryAuth: 'Telegram',
     linked: { Telegram: true, Google: false, Email: false },
@@ -378,6 +388,76 @@
       { id: 'n3', unread: false, time: 'Вчера', title: 'Срок оплаты через 2 дня', text: 'ТОО «Alma Coffee Lab» — ежемесячное ведение (260 000 ₸).' }
     ]
   };
+
+  const PROD_CLEAN_STATE = {
+    lang: 'ru',
+    langBannerDismissed: false,
+    role: 'freelancer',
+    attested: false,
+    attestScore: '',
+    attestNiche: 'target',
+    plan: 'free',
+    planExpiresAt: null,
+    isAdmin: false,
+    billing: 'month',
+    usage: { docsExported: 0, applicationsSent: 0, clientPostsMade: 0 },
+    activeNiche: 'target',
+    activeDoc: 'invoice',
+    docScaleMode: 'fit',
+    contractService: 'target',
+    contractDeepClauses: ['nda', 'late_fee', 'platform_limits'],
+    contractCustomClauses: '',
+    activeTab: 'dashboard',
+    primaryAuth: 'Telegram',
+    linked: { Telegram: false, Google: false, Email: false },
+    avatarUrl: '',
+    displayName: '',
+    firstName: '',
+    lastName: '',
+    age: null,
+    specOnly: '',
+    city: '',
+    experienceYears: null,
+    bio: '',
+    telegramUrl: '',
+    instagramUrl: '',
+    spec: '',
+    slug: '',
+    entityType: 'ip',
+    taxRegime: 'simplified_3',
+    dealViewMode: 'board',
+    supName: '',
+    supAddr: '',
+    supBin: '',
+    supKbe: '19',
+    supIban: '',
+    supBank: '',
+    supBik: '',
+    supSigner: '',
+    docDateIso: todayIso,
+    vatMode: 'none',
+    docItems: [
+      { code: '00000000009', name: 'Услуги по стандарту taps', qty: 1, unit: 'усл.', rate: 100000 }
+    ],
+    adsTokens: 0,
+    posBase: 0,
+    negBase: 0,
+    reviewFilter: 'all',
+    dealFilter: 'all',
+    marketSection: 'all',
+    marketCity: 'all',
+    marketAttestedOnly: false,
+    standardApprovals: [],
+    deals: [],
+    basePriorDealsCount: 0,
+    basePriorRevenue: 0,
+    cases: [],
+    reviews: [],
+    orders: [],
+    notifications: []
+  };
+
+  const DEFAULT_STATE = IS_DEMO_MODE ? DEMO_STATE : PROD_CLEAN_STATE;
 
   function clone(obj) {
     return JSON.parse(JSON.stringify(obj));
