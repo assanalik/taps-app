@@ -104,8 +104,11 @@
       body: JSON.stringify({ ...payload, mode })
     });
     const out = await res.json().catch(() => ({}));
+    if (mode === 'check' && out && out.registered === false) {
+      return null; // Not registered yet — stay on landing page silently!
+    }
     if (!res.ok) {
-      toast('Telegram: ' + (out.error || 'ошибка входа'));
+      if (mode !== 'check') toast('Telegram: ' + (out.error || 'ошибка входа'));
       return null;
     }
     if (mode === 'link') {
@@ -660,7 +663,24 @@
 
   document.addEventListener('DOMContentLoaded', async () => {
     const { data } = await sb.auth.getSession();
-    if (data.session) return; // Returning user: onAuthStateChange(INITIAL_SESSION) hydrates cleanly
-    // New visitors (including inside Telegram Mini App) stay on the main landing page until they tap «Начать бесплатно» or «Войти»!
+    if (data.session) {
+      // Returning user with active session inside Telegram: go straight to cabinet!
+      if (inTelegram && !/^#pro\//.test(window.location.hash || '')) {
+        setTimeout(() => {
+          if (currentProfile && currentProfile.consent_accepted_at) window.openCabinet('dashboard');
+        }, 450);
+      }
+      return;
+    }
+    // Silent check by Telegram ID: if already registered → enter cabinet; if NOT registered → stay on main landing screen!
+    if (inTelegram && !/^#pro\//.test(window.location.hash || '')) {
+      const loader = $('auth-loading-banner');
+      if (loader) loader.classList.remove('hidden');
+      try {
+        await telegramAuth({ initData: tg.initData }, 'check');
+      } finally {
+        if (loader) loader.classList.add('hidden');
+      }
+    }
   });
 })();

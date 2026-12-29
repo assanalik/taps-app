@@ -1199,14 +1199,14 @@
                   <input id="f-contract" type="text" value="Без договора (Регламент taps)" oninput="renderDocs()" class="apple-input apple-input-sm" placeholder="Договор" />
                   <input id="f-doc-num" type="text" value="1" oninput="renderDocs()" class="apple-input apple-input-sm tabular-nums" placeholder="Номер документа" />
                 </div>
-                <div class="grid grid-cols-2 gap-2">
-                  <div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div class="min-w-0">
                     <label class="text-[11px] text-[#475569] font-medium block mb-1">Дата документа</label>
-                    <input id="f-doc-date" type="date" oninput="onDocDateChange()" class="apple-input apple-input-sm tabular-nums" />
+                    <input id="f-doc-date" type="date" oninput="onDocDateChange()" class="apple-input apple-input-sm w-full max-w-full min-w-0 tabular-nums" style="-webkit-appearance:none; appearance:none;" />
                   </div>
-                  <div>
+                  <div class="min-w-0">
                     <label class="text-[11px] text-[#475569] font-medium block mb-1">Статус НДС (РК)</label>
-                    <select id="f-vat-mode" onchange="onVatModeChange()" class="apple-input apple-input-sm">
+                    <select id="f-vat-mode" onchange="onVatModeChange()" class="apple-input apple-input-sm w-full">
                       <option value="none">Без НДС (Упрощёнка)</option>
                       <option value="12">В т.ч. НДС 12%</option>
                       <option value="16">В т.ч. НДС 16%</option>
@@ -2084,12 +2084,12 @@
   <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full bg-[#0F172A]/95 backdrop-blur-md text-white text-[13px] font-medium shadow-xl max-w-[90vw] text-center"></div>
 
   <!-- Classic Modular Scripts (Cache-busted for instant Telegram Mini App updates!) -->
-  <script src="js/config.js?v=20261230h"></script>
-  <script src="js/state.js?v=20261230h"></script>
-  <script src="js/visuals.js?v=20261230h"></script>
-  <script src="js/i18n.js?v=20261230h"></script>
-  <script src="js/documents.js?v=20261230h"></script>
-  <script src="js/app.js?v=20261230h"></script>
-  <script src="js/backend.js?v=20261230h"></script>
+  <script src="js/config.js?v=20261230i"></script>
+  <script src="js/state.js?v=20261230i"></script>
+  <script src="js/visuals.js?v=20261230i"></script>
+  <script src="js/i18n.js?v=20261230i"></script>
+  <script src="js/documents.js?v=20261230i"></script>
+  <script src="js/app.js?v=20261230i"></script>
+  <script src="js/backend.js?v=20261230i"></script>
 </body>
 </html>
