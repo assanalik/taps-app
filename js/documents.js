@@ -739,32 +739,27 @@ window.TAPS_DOCS = (function () {
     const fileName = `${title}.pdf`;
 
     if (typeof window !== 'undefined' && typeof window.html2pdf === 'function') {
-      const host = document.createElement('div');
-      host.style.position = 'fixed';
-      host.style.left = '-10000px';
-      host.style.top = '0';
-      host.style.width = isAvr ? '1040px' : '760px';
-      host.style.background = '#FFFFFF';
-      host.style.color = '#000000';
-      host.style.padding = '16px';
-      host.style.fontFamily = "Arial, 'Helvetica Neue', sans-serif";
-      host.innerHTML = `<style>
-        .kz-paper { min-width: 0 !important; width: 100%; background:#fff; color:#000; }
-        .kz-tbl { width: 100%; border-collapse: collapse; }
-        .kz-tbl th, .kz-tbl td { border: 1px solid #000000; padding: 4px 6px; vertical-align: top; }
-        .kz-tbl th { font-weight: 700; text-align: center; }
-      </style>${bodyHtml}`;
-      document.body.appendChild(host);
+      const wrapWidth = isAvr ? 1040 : 740;
+      const htmlString = `
+        <div style="width:${wrapWidth}px; background:#FFFFFF; color:#000000; padding:14px; font-family:Arial, 'Helvetica Neue', sans-serif; box-sizing:border-box;">
+          <style>
+            .kz-paper { min-width: 0 !important; width: 100% !important; background:#FFFFFF !important; color:#000000 !important; }
+            .kz-tbl { width: 100%; border-collapse: collapse; }
+            .kz-tbl th, .kz-tbl td { border: 1px solid #000000; padding: 4px 6px; vertical-align: top; color:#000000; }
+            .kz-tbl th { font-weight: 700; text-align: center; }
+          </style>
+          ${bodyHtml}
+        </div>`;
 
       try {
         const opt = {
-          margin: isAvr ? 8 : 10,
+          margin: isAvr ? 6 : 8,
           filename: fileName,
           image: { type: 'jpeg', quality: 0.98 },
-          html2canvas: { scale: 2, useCORS: true, backgroundColor: '#FFFFFF' },
+          html2canvas: { scale: 2, useCORS: true, backgroundColor: '#FFFFFF', scrollX: 0, scrollY: 0, windowWidth: wrapWidth + 40 },
           jsPDF: { unit: 'mm', format: 'a4', orientation: isAvr ? 'landscape' : 'portrait' }
         };
-        const pdfBlob = await window.html2pdf().set(opt).from(host).outputPdf('blob');
+        const pdfBlob = await window.html2pdf().set(opt).from(htmlString, 'string').outputPdf('blob');
         const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
 
         if (navigator.share && navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
@@ -787,8 +782,6 @@ window.TAPS_DOCS = (function () {
         return true;
       } catch (e) {
         console.error('[taps] html2pdf failed, falling back to print:', e);
-      } finally {
-        if (host.parentNode) host.parentNode.removeChild(host);
       }
     }
 
