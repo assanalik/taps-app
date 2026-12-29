@@ -200,6 +200,10 @@
 
       // Real account = 100% real data only (ZERO mock baselines, notifications, orders, or tokens!)
       S.isRealUser = true;
+      if (S.usageUserId !== uid) {
+        S.usageUserId = uid;
+        S.usage = { docsExported: 0, applicationsSent: 0, clientPostsMade: 0 };
+      }
       S.createdAt = p.created_at || new Date().toISOString();
       S.basePriorDealsCount = 0;
       S.basePriorRevenue = 0;
