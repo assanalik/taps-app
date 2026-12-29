@@ -1303,16 +1303,25 @@
                 <div id="doc-preview" class="doc-fit-inner"></div>
               </div>
 
-              <div class="flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#475569] px-1">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span data-i18n="docs_edo_label">Подпись ЭЦП во внешних ЭДО:</span>
-                  <a href="https://edo.uchet.kz" target="_blank" rel="noopener noreferrer" class="text-[#1877F2] font-semibold hover:underline">Uchet.ЭДО ↗</a>
-                  <span>•</span>
-                  <a href="https://trustme.kz" target="_blank" rel="noopener noreferrer" class="text-[#1877F2] font-semibold hover:underline">TrustMe ↗</a>
-                  <span>•</span>
-                  <a href="https://sigex.kz" target="_blank" rel="noopener noreferrer" class="text-[#1877F2] font-semibold hover:underline">SIGEX ↗</a>
+              <div class="space-y-2 px-0.5">
+                <div class="flex items-center justify-between gap-2 text-[11.5px] text-[#475569]">
+                  <span class="font-semibold text-[#0F172A]" data-i18n="docs_edo_label">Подпись ЭЦП во внешних ЭДО (бесплатные лимиты):</span>
+                  <button type="button" onclick="openEsfModal()" class="text-[#1877F2] font-semibold hover:underline shrink-0">Как выставить ЭСФ? →</button>
                 </div>
-                <button type="button" onclick="openEsfModal()" class="text-[#1877F2] font-semibold hover:underline">Как выставить ЭСФ? →</button>
+                <div class="grid grid-cols-3 gap-2">
+                  <a href="https://edo.uchet.kz" target="_blank" rel="noopener noreferrer" class="p-2.5 rounded-2xl bg-white border border-[#1877F2]/14 hover:border-[#1877F2]/40 transition text-center block">
+                    <div class="font-bold text-[12px] text-[#1877F2] truncate">Учет.ЭДО ↗</div>
+                    <div class="text-[10.5px] text-[#475569] mt-0.5 truncate">до 10 док/мес</div>
+                  </a>
+                  <a href="https://trustme.kz" target="_blank" rel="noopener noreferrer" class="p-2.5 rounded-2xl bg-white border border-[#1877F2]/14 hover:border-[#1877F2]/40 transition text-center block">
+                    <div class="font-bold text-[12px] text-[#1877F2] truncate">TrustMe ↗</div>
+                    <div class="text-[10.5px] text-[#475569] mt-0.5 truncate">6 док + 14 дн.</div>
+                  </a>
+                  <a href="https://sigex.kz" target="_blank" rel="noopener noreferrer" class="p-2.5 rounded-2xl bg-white border border-[#1877F2]/14 hover:border-[#1877F2]/40 transition text-center block">
+                    <div class="font-bold text-[12px] text-[#1877F2] truncate">SIGEX ↗</div>
+                    <div class="text-[10.5px] text-[#475569] mt-0.5 truncate">до 40 док/мес</div>
+                  </a>
+                </div>
               </div>
             </div>
           </div>
@@ -2084,12 +2093,12 @@
   <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full bg-[#0F172A]/95 backdrop-blur-md text-white text-[13px] font-medium shadow-xl max-w-[90vw] text-center"></div>
 
   <!-- Classic Modular Scripts (Cache-busted for instant Telegram Mini App updates!) -->
-  <script src="js/config.js?v=20261230i"></script>
-  <script src="js/state.js?v=20261230i"></script>
-  <script src="js/visuals.js?v=20261230i"></script>
-  <script src="js/i18n.js?v=20261230i"></script>
-  <script src="js/documents.js?v=20261230i"></script>
-  <script src="js/app.js?v=20261230i"></script>
-  <script src="js/backend.js?v=20261230i"></script>
+  <script src="js/config.js?v=20261230j"></script>
+  <script src="js/state.js?v=20261230j"></script>
+  <script src="js/visuals.js?v=20261230j"></script>
+  <script src="js/i18n.js?v=20261230j"></script>
+  <script src="js/documents.js?v=20261230j"></script>
+  <script src="js/app.js?v=20261230j"></script>
+  <script src="js/backend.js?v=20261230j"></script>
 </body>
 </html>
