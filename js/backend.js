@@ -317,7 +317,9 @@
 
     if (method === 'Google') {
       if (inTelegram) {
-        toast('Google не разрешает вход внутри Telegram — используйте вход через Telegram');
+        toast('Открываем taps в браузере для входа через Google...');
+        if (tg && typeof tg.openLink === 'function') tg.openLink(redirectUrl());
+        else window.open(redirectUrl(), '_blank', 'noopener,noreferrer');
         return;
       }
       const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: redirectUrl() } });
