@@ -1217,7 +1217,8 @@
   };
 
   function checkDocExportCap() {
-    const pm = PLAN_META[S.plan] || PLAN_META.pro;
+    if (S.isAdmin) return true;
+    const pm = PLAN_META[S.plan] || PLAN_META.free;
     if (S.usage.docsExported >= pm.docs) {
       showToast(`Лимит тарифа ${pm.name} (${pm.docs} выгр./мес) исчерпан — выберите Basic или PRO`);
       openPlanModal();
@@ -1230,9 +1231,11 @@
     return true;
   }
 
-  window.exportDocPdf = function () {
+  window.exportDocPdf = async function () {
     if (!checkDocExportCap()) return;
-    D.printOfficialDocument(S, collectDocForm(), S.activeDoc);
+    showToast('Формируем A4 PDF-файл...');
+    await D.printOfficialDocument(S, collectDocForm(), S.activeDoc);
+    showToast('PDF-документ готов!');
   };
 
   window.exportDocExcel = function () {

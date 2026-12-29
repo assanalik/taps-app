@@ -727,16 +727,73 @@ window.TAPS_DOCS = (function () {
   }
 
   /**
-   * Instant pure inline-CSS hidden iframe A4 print
+   * Real A4 PDF Generator (html2pdf.js) — works on Desktop, iOS, Android & Telegram Mini App WebView!
+   * Uses native Share Sheet on mobile when available, or direct .pdf download, with print fallback.
    */
-  function printOfficialDocument(state, d, activeDoc) {
+  async function printOfficialDocument(state, d, activeDoc) {
     const mode = activeDoc === 'esf' ? 'invoice' : activeDoc;
     const isAvr = mode === 'avr';
     const isContract = mode === 'contract';
     const bodyHtml = isAvr ? buildAvrHtml(state, d) : (isContract ? buildContractHtml(state, d) : buildInvoiceHtml(state, d));
-    const pageRule = isAvr ? 'size: A4 landscape; margin: 10mm;' : 'size: A4 portrait; margin: 12mm;';
-    const title = isAvr ? `АВР_Р-1_№${d.docNum}` : (isContract ? `Договор_регламент_№${d.docNum}` : `Счет_1С_№${d.docNum}`);
+    const title = isAvr ? `AVR_P1_No_${d.docNum}` : (isContract ? `Dogovor_taps_No_${d.docNum}` : `Schet_1C_No_${d.docNum}`);
+    const fileName = `${title}.pdf`;
 
+    if (typeof window !== 'undefined' && typeof window.html2pdf === 'function') {
+      const host = document.createElement('div');
+      host.style.position = 'fixed';
+      host.style.left = '-10000px';
+      host.style.top = '0';
+      host.style.width = isAvr ? '1040px' : '760px';
+      host.style.background = '#FFFFFF';
+      host.style.color = '#000000';
+      host.style.padding = '16px';
+      host.style.fontFamily = "Arial, 'Helvetica Neue', sans-serif";
+      host.innerHTML = `<style>
+        .kz-paper { min-width: 0 !important; width: 100%; background:#fff; color:#000; }
+        .kz-tbl { width: 100%; border-collapse: collapse; }
+        .kz-tbl th, .kz-tbl td { border: 1px solid #000000; padding: 4px 6px; vertical-align: top; }
+        .kz-tbl th { font-weight: 700; text-align: center; }
+      </style>${bodyHtml}`;
+      document.body.appendChild(host);
+
+      try {
+        const opt = {
+          margin: isAvr ? 8 : 10,
+          filename: fileName,
+          image: { type: 'jpeg', quality: 0.98 },
+          html2canvas: { scale: 2, useCORS: true, backgroundColor: '#FFFFFF' },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: isAvr ? 'landscape' : 'portrait' }
+        };
+        const pdfBlob = await window.html2pdf().set(opt).from(host).outputPdf('blob');
+        const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
+
+        if (navigator.share && navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+          try {
+            await navigator.share({ files: [pdfFile], title: fileName });
+            return true;
+          } catch (_) {
+            // User cancelled share sheet — fall through to direct download
+          }
+        }
+        const url = URL.createObjectURL(pdfBlob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        a.target = '_blank';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        return true;
+      } catch (e) {
+        console.error('[taps] html2pdf failed, falling back to print:', e);
+      } finally {
+        if (host.parentNode) host.parentNode.removeChild(host);
+      }
+    }
+
+    // Fallback for offline desktop
+    const pageRule = isAvr ? 'size: A4 landscape; margin: 10mm;' : 'size: A4 portrait; margin: 12mm;';
     const frame = document.createElement('iframe');
     frame.style.position = 'fixed';
     frame.style.right = '0';
@@ -774,6 +831,7 @@ window.TAPS_DOCS = (function () {
         if (frame.parentNode) frame.parentNode.removeChild(frame);
       }, 1200);
     }, 120);
+    return true;
   }
 
   /**
