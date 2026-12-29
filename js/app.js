@@ -1855,12 +1855,27 @@
     if (lockBanner) lockBanner.classList.toggle('hidden', S.plan !== 'free');
 
     const q = ($('mkt-search')?.value || '').trim().toLowerCase();
+    const cat = $('mkt-cat')?.value || 'all';
+    const fmt = $('mkt-format')?.value || 'all';
     const city = $('mkt-city')?.value || 'all';
+    const minBudget = Number($('mkt-budget')?.value || 0);
+    const entityFilter = $('mkt-entity')?.value || 'all';
+    const vatFilter = $('mkt-vat')?.value || 'all';
     const attOnly = !!$('mkt-attested-only')?.checked;
+
+    const parseBudgetNum = (s) => {
+      const m = String(s || '').replace(/\s+/g, '').match(/\d{4,}/);
+      return m ? Number(m[0]) : 0;
+    };
 
     const filtered = S.orders.filter(o => {
       if (S.marketSection !== 'all' && o.section !== S.marketSection) return false;
+      if (cat !== 'all' && o.category !== cat) return false;
+      if (fmt !== 'all' && o.format !== fmt) return false;
       if (city !== 'all' && o.city !== city) return false;
+      if (minBudget > 0 && parseBudgetNum(o.budget) < minBudget) return false;
+      if (entityFilter !== 'all' && (o.entityReq || 'any') !== entityFilter) return false;
+      if (vatFilter !== 'all' && (o.vatReq || 'no_vat') !== vatFilter) return false;
       if (attOnly && !o.attestedRequired) return false;
       return !q || `${o.title} ${o.client} ${o.inScope} ${o.standardName}`.toLowerCase().includes(q);
     });
@@ -1873,6 +1888,8 @@
             <div class="flex flex-wrap items-center gap-1.5">
               <span class="px-2.5 py-0.5 rounded-full pill-accent text-[11px] font-semibold">${secBadge[o.section] || 'Задача'}</span>
               <span class="px-2.5 py-0.5 rounded-full pill-neutral text-[11px]">${esc(o.city || 'Алматы')} • ${esc(o.format || 'Удалённо')}</span>
+              ${o.entityReq === 'ip_too' ? '<span class="px-2.5 py-0.5 rounded-full pill-neutral text-[10.5px] font-semibold">ИП / ТОО</span>' : ''}
+              ${o.vatReq === 'with_vat' ? '<span class="px-2.5 py-0.5 rounded-full pill-emerald text-[10.5px] font-semibold">С НДС</span>' : ''}
               ${o.attestedRequired ? '<span class="px-2.5 py-0.5 rounded-full pill-neutral text-[10.5px] font-semibold">Аттестован TAPS</span>' : ''}
             </div>
             <span class="font-bold text-[14.5px] text-[#1D1D1F] tabular-nums">${esc(o.budget)}</span>
@@ -1935,15 +1952,17 @@
     S.orders.unshift({
       id: 'o-' + Date.now(),
       section: $('no-section')?.value || 'order',
-      category: 'design',
+      category: $('no-cat')?.value || 'design',
       authorRole: window.t('role_' + S.role),
-      client: S.supName,
-      clientRating: '4.9 ★ (Новый)',
+      client: S.supName || S.displayName || 'Участник taps',
+      clientRating: 'Профиль taps',
       attestedRequired: false,
       title,
       budget: $('no-budget')?.value?.trim() || 'По договорённости',
       city: $('no-city')?.value || 'Алматы',
-      format: 'Удалённо',
+      format: $('no-format')?.value || 'Удалённо',
+      entityReq: $('no-entity')?.value || 'any',
+      vatReq: $('no-vat')?.value || 'no_vat',
       standardName: 'Стандарт taps',
       inScope: $('no-scope')?.value?.trim() || 'Работа строго по утверждённому брифу и срокам.',
       outOfScope: $('no-out')?.value?.trim() || 'Дополнительные задачи сверх брифа оцениваются отдельно.',

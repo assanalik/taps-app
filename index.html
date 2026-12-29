@@ -1402,16 +1402,49 @@
               <button type="button" onclick="setMarketSection('specialist')" id="ms-specialist" class="seg-btn" data-i18n="mkt_sec_specialist">Бухгалтер / Юрист</button>
               <button type="button" onclick="setMarketSection('coproject')" id="ms-coproject" class="seg-btn" data-i18n="mkt_sec_coproject">Команды и Со-проекты</button>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <input id="mkt-search" type="text" oninput="renderOrders()" placeholder="Поиск по задачам..." class="apple-input apple-input-sm w-44 bg-white" />
-              <select id="mkt-city" onchange="renderOrders()" class="apple-input apple-input-sm w-36 bg-white">
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
+              <input id="mkt-search" type="text" oninput="renderOrders()" placeholder="Поиск по задачам..." class="apple-input apple-input-sm col-span-2 sm:w-44 bg-white" />
+              <select id="mkt-cat" onchange="renderOrders()" class="apple-input apple-input-sm sm:w-36 bg-white">
+                <option value="all">Все сферы</option>
+                <option value="target">Таргет / Ads</option>
+                <option value="video">Видео / Reels</option>
+                <option value="design">Дизайн / Kaspi</option>
+                <option value="smm">SMM</option>
+                <option value="web">Сайты / IT</option>
+                <option value="b2b">Бухгалтер / Юрист</option>
+              </select>
+              <select id="mkt-format" onchange="renderOrders()" class="apple-input apple-input-sm sm:w-36 bg-white">
+                <option value="all">Любой формат</option>
+                <option value="Удалённо">Удалённо</option>
+                <option value="Офлайн">Офлайн</option>
+                <option value="Гибрид">Гибрид</option>
+              </select>
+              <select id="mkt-city" onchange="renderOrders()" class="apple-input apple-input-sm sm:w-36 bg-white">
                 <option value="all">Все города</option>
                 <option value="Алматы">Алматы</option>
                 <option value="Астана">Астана</option>
-                <option value="Весь Казахстан">Удалённо / РК</option>
+                <option value="Шымкент">Шымкент</option>
+                <option value="Караганда">Караганда</option>
+                <option value="Весь Казахстан">Весь Казахстан</option>
               </select>
-              <label class="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#424245] px-3 py-1.5 rounded-full bg-white border border-black/10 cursor-pointer">
-                <input id="mkt-attested-only" type="checkbox" onchange="renderOrders()" class="accent-[#0071E3]" />
+              <select id="mkt-budget" onchange="renderOrders()" class="apple-input apple-input-sm sm:w-36 bg-white">
+                <option value="all">Любой бюджет</option>
+                <option value="50000">от 50 000 ₸</option>
+                <option value="150000">от 150 000 ₸</option>
+                <option value="300000">от 300 000 ₸</option>
+              </select>
+              <select id="mkt-entity" onchange="renderOrders()" class="apple-input apple-input-sm sm:w-36 bg-white">
+                <option value="all">ИП / Физлицо: все</option>
+                <option value="ip_too">Требуется ИП / ТОО</option>
+                <option value="any">Можно без ИП</option>
+              </select>
+              <select id="mkt-vat" onchange="renderOrders()" class="apple-input apple-input-sm sm:w-36 bg-white">
+                <option value="all">НДС: любой</option>
+                <option value="with_vat">С НДС</option>
+                <option value="no_vat">Без НДС</option>
+              </select>
+              <label class="inline-flex items-center justify-center gap-1.5 text-[12px] font-semibold text-[#0F172A] px-3 py-2 rounded-xl bg-white border border-[#1877F2]/18 cursor-pointer">
+                <input id="mkt-attested-only" type="checkbox" onchange="renderOrders()" class="accent-[#1877F2]" />
                 <span>Аттестован</span>
               </label>
             </div>
@@ -1950,10 +1983,33 @@
             <option value="specialist">Найм бухгалтера / юриста</option>
             <option value="coproject">Со-проект / команда</option>
           </select>
+          <select id="no-cat" class="apple-input">
+            <option value="target">Таргет / Ads</option>
+            <option value="video">Видео / Reels</option>
+            <option value="design">Дизайн / Kaspi</option>
+            <option value="smm">SMM</option>
+            <option value="web">Сайты / IT</option>
+            <option value="b2b">Бухгалтер / Юрист</option>
+          </select>
           <select id="no-city" class="apple-input">
             <option value="Алматы">Алматы</option>
             <option value="Астана">Астана</option>
-            <option value="Весь Казахстан">Удалённо / Весь РК</option>
+            <option value="Шымкент">Шымкент</option>
+            <option value="Караганда">Караганда</option>
+            <option value="Весь Казахстан">Весь Казахстан</option>
+          </select>
+          <select id="no-format" class="apple-input">
+            <option value="Удалённо">Удалённо</option>
+            <option value="Офлайн">Офлайн</option>
+            <option value="Гибрид">Гибрид</option>
+          </select>
+          <select id="no-entity" class="apple-input">
+            <option value="any">Можно без ИП</option>
+            <option value="ip_too">Требуется ИП / ТОО</option>
+          </select>
+          <select id="no-vat" class="apple-input">
+            <option value="no_vat">Без НДС</option>
+            <option value="with_vat">С НДС</option>
           </select>
         </div>
         <input id="no-title" type="text" placeholder="Заголовок (напр. 5 карточек для Kaspi)" class="apple-input" />
@@ -2027,12 +2083,12 @@
   <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full bg-[#0F172A]/95 backdrop-blur-md text-white text-[13px] font-medium shadow-xl max-w-[90vw] text-center"></div>
 
   <!-- Classic Modular Scripts (Cache-busted for instant Telegram Mini App updates!) -->
-  <script src="js/config.js?v=20261230c"></script>
-  <script src="js/state.js?v=20261230c"></script>
-  <script src="js/visuals.js?v=20261230c"></script>
-  <script src="js/i18n.js?v=20261230c"></script>
-  <script src="js/documents.js?v=20261230c"></script>
-  <script src="js/app.js?v=20261230c"></script>
-  <script src="js/backend.js?v=20261230c"></script>
+  <script src="js/config.js?v=20261230d"></script>
+  <script src="js/state.js?v=20261230d"></script>
+  <script src="js/visuals.js?v=20261230d"></script>
+  <script src="js/i18n.js?v=20261230d"></script>
+  <script src="js/documents.js?v=20261230d"></script>
+  <script src="js/app.js?v=20261230d"></script>
+  <script src="js/backend.js?v=20261230d"></script>
 </body>
 </html>
