@@ -1210,10 +1210,17 @@
     applyDocPreviewScale();
   };
 
+  function autoSyncDocToCrm() {
+    if (typeof window.saveDealFromDoc === 'function') {
+      window.saveDealFromDoc(true);
+    }
+  }
+
   window.exportDocHtml = function () {
     if (!checkDocExportCap()) return;
+    autoSyncDocToCrm();
     D.downloadPrintableHtml(S, collectDocForm(), S.activeDoc);
-    showToast('Готовый A4-документ (.html) скачан — откройте и сохраните в PDF');
+    showToast('A4-документ скачан и автоматически сохранён в CRM');
   };
 
   function checkDocExportCap() {
@@ -1233,15 +1240,17 @@
 
   window.exportDocPdf = async function () {
     if (!checkDocExportCap()) return;
+    autoSyncDocToCrm();
     showToast('Формируем A4 PDF-файл...');
     await D.printOfficialDocument(S, collectDocForm(), S.activeDoc);
-    showToast('PDF-документ готов!');
+    showToast('PDF готов и автоматически сохранён в CRM!');
   };
 
   window.exportDocExcel = function () {
     if (!checkDocExportCap()) return;
+    autoSyncDocToCrm();
     const native = D.downloadExcel(S, collectDocForm(), S.activeDoc);
-    showToast(native ? 'Чистый Excel-файл (.xlsx) сохранён' : 'CSV-таблица сохранена (офлайн-режим)');
+    showToast(native ? 'Excel (.xlsx) сохранён и учтён в CRM' : 'CSV-таблица сохранена и учтена в CRM');
   };
 
   window.copyTextField = function (val, label) {
@@ -1291,12 +1300,25 @@
     showToast('Применён пример: 15 000 ₸ + 5 платных правок = 17 500 ₸');
   };
 
-  window.saveDealFromDoc = function () {
+  window.saveDealFromDoc = function (silent) {
     const d = collectDocForm();
-    const num = String(16 + S.deals.length);
+    const docType = S.activeDoc || 'invoice';
+    const num = String(d.docNum || (S.deals.length + 1)).trim();
+    const existing = S.deals.find(x => String(x.num) === num && x.client === d.buyName && (x.docType || 'invoice') === docType);
+    if (existing) {
+      existing.amount = d.total;
+      existing.service = d.service;
+      existing.date = DU.isoToDDMMYYYY(d.dateIso);
+      window.saveTapsState();
+      renderDeals();
+      updateDashboardKpis();
+      if (!silent) showToast(`Документ № ${num} обновлён в CRM`);
+      return;
+    }
     S.deals.unshift({
       id: 'd-' + Date.now(),
       type: 'oneoff',
+      docType,
       num,
       date: DU.isoToDDMMYYYY(d.dateIso),
       nextPayDate: '—',
@@ -1314,7 +1336,7 @@
     window.saveTapsState();
     renderDeals();
     updateDashboardKpis();
-    showToast(`Сделка № ${num} (${d.total.toLocaleString('ru-RU')} ₸) сохранена в CRM`);
+    if (!silent) showToast(`Документ № ${num} (${d.total.toLocaleString('ru-RU')} ₸) сохранён в CRM`);
   };
 
   /* ------------------------------------------------------------------------
@@ -1328,11 +1350,24 @@
   };
 
   window.setDealViewMode = function (mode) {
-    S.dealViewMode = mode === 'list' ? 'list' : 'board';
-    if ($('dv-board')) $('dv-board').classList.toggle('active', S.dealViewMode === 'board');
-    if ($('dv-list')) $('dv-list').classList.toggle('active', S.dealViewMode === 'list');
+    const allowed = ['board', 'invoices', 'avrs', 'contracts', 'list'];
+    S.dealViewMode = allowed.includes(mode) ? mode : 'board';
+    allowed.forEach(k => {
+      const btn = $('dv-' + k);
+      if (btn) btn.classList.toggle('active', S.dealViewMode === k);
+    });
     window.saveTapsState();
     renderDeals();
+  };
+
+  window.moveDealStage = function (id, newStatus) {
+    const d = S.deals.find(x => String(x.id) === String(id));
+    if (!d) return;
+    d.status = newStatus;
+    window.saveTapsState();
+    renderDeals();
+    updateDashboardKpis();
+    showToast(`Этап сделки № ${d.num} обновлён`);
   };
 
   window.setDealFilter = function (f) {
@@ -1373,7 +1408,10 @@
     }
 
     const q = ($('deal-search')?.value || '').trim().toLowerCase();
+    const viewMode = S.dealViewMode || 'board';
+    const docTypeFilter = viewMode === 'invoices' ? 'invoice' : (viewMode === 'avrs' ? 'avr' : (viewMode === 'contracts' ? 'contract' : null));
     const filtered = S.deals.filter(d => {
+      if (docTypeFilter && (d.docType || 'invoice') !== docTypeFilter) return false;
       if (S.dealFilter === 'retainer' && d.type !== 'retainer') return false;
       if (S.dealFilter === 'oneoff' && d.type !== 'oneoff') return false;
       if (S.dealFilter === 'due_soon' && d.status !== 'due_soon') return false;
@@ -1382,11 +1420,12 @@
       return !q || `${d.client} ${d.service} ${d.num}`.toLowerCase().includes(q);
     });
 
+    const docTypeLabel = { invoice: 'Счёт на оплату', avr: 'АВР Р-1', contract: 'Договор' };
     const cardHtml = (d, compact) => {
       const estTax = Math.round(Number(d.amount || 0) * regime.rate);
       const statusLabel = d.status === 'paid' ? 'Оплачено' : (d.status === 'due_soon' ? `Срок через ${d.daysLeft || 2} дн.` : 'В работе');
       const statusCls = d.status === 'paid' ? 'pill-emerald' : 'pill-accent';
-      const typeLabel = d.type === 'retainer' ? 'Ведение (MRR)' : 'Разовый';
+      const typeLabel = d.type === 'retainer' ? 'Ведение (MRR)' : (docTypeLabel[d.docType] || 'Счёт на оплату');
       return `
         <div class="glass-card rounded-[20px] p-4 space-y-3 ${compact ? '' : 'flex flex-col lg:flex-row lg:items-center justify-between gap-4'}">
           <div class="space-y-1.5 min-w-0">
@@ -1398,27 +1437,31 @@
             <div class="text-[12.5px] text-[#334155]">${esc(d.service)}</div>
             <div class="flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-[#64748B]">
               <span class="font-bold text-[15px] text-[#0F172A] tabular-nums">${Number(d.amount || 0).toLocaleString('ru-RU')} ₸</span>
-              <span class="text-[#1877F2] font-medium tabular-nums">Налог ~${estTax.toLocaleString('ru-RU')} ₸</span>
+              <span class="text-[#1877F2] font-medium tabular-nums">Налог ~${estTax.toLocaleString('ru-RU')} ₸ • ${esc(d.date)}</span>
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#1877F2]/10 ${compact ? '' : 'lg:border-t-0 lg:pt-0 shrink-0'}">
+            ${d.status === 'pending' ? `<button type="button" onclick="moveDealStage('${d.id}','due_soon')" class="px-2.5 py-1.5 rounded-full btn-ghost text-[11px] font-medium">→ Оплата</button>` : ''}
             ${d.status !== 'paid' ? `
               <button type="button" onclick="markDealPaid('${d.id}')" class="px-3 py-1.5 rounded-full btn-apple text-[11px] font-semibold">Оплачено ✓</button>
               <button type="button" onclick="sendPaymentReminder('${d.id}','Telegram')" class="px-2.5 py-1.5 rounded-full btn-ghost text-[11px] font-medium">TG</button>
             ` : `
               <button type="button" onclick="openReviewForDeal('${d.id}')" class="px-3 py-1.5 rounded-full btn-ghost text-[11px] font-medium">Запросить отзыв</button>
             `}
-            <button type="button" onclick="openDealInDocs('${d.id}')" class="px-2.5 py-1.5 rounded-full btn-subtle text-[11px] font-semibold">Счёт 1С</button>
+            <button type="button" onclick="openDealInDocs('${d.id}')" class="px-2.5 py-1.5 rounded-full btn-subtle text-[11px] font-semibold">Открыть</button>
           </div>
         </div>`;
     };
 
     if (!filtered.length) {
-      list.innerHTML = `<div class="glass-card rounded-[22px] p-8 text-center text-[13px] text-[#475569]">Сделок пока нет — нажмите «+ Добавить клиента / сделку» или сохраните из Счёта 1С.</div>`;
+      const emptyHint = docTypeFilter === 'avr' ? 'Сформируйте АВР Р-1 в разделе «Генерация документов» — он сохранится здесь автоматически.'
+        : (docTypeFilter === 'contract' ? 'Сформируйте Договор в разделе «Генерация документов» — он сохранится здесь автоматически.'
+        : 'Записей пока нет — сформируйте Счёт/АВР/Договор или нажмите «Добавить клиента».');
+      list.innerHTML = `<div class="glass-card rounded-[22px] p-8 text-center text-[13px] text-[#475569]">${emptyHint}</div>`;
       return;
     }
 
-    if ((S.dealViewMode || 'board') === 'board') {
+    if (viewMode === 'board') {
       const cols = [
         { key: 'pending', title: 'В работе / Ожидает', items: filtered.filter(d => d.status === 'pending') },
         { key: 'due_soon', title: 'Скоро оплата', items: filtered.filter(d => d.status === 'due_soon') },

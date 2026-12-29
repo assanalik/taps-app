@@ -258,20 +258,21 @@ window.TAPS_DOCS = (function () {
           <tbody>${rowsHtml}</tbody>
         </table>
 
-        <!-- Mandatory Kazakhstan Total + VAT line -->
+        <!-- Mandatory Kazakhstan Total (+ VAT line when VAT payer) -->
         <table style="width:100%; border-collapse:collapse; font-size:9.3pt; margin-bottom:12px;">
           <tr>
-            <td style="width:82%; text-align:right; font-weight:700; padding:2px 8px;">Итого:</td>
-            <td style="width:18%; text-align:right; font-weight:700; padding:2px 6px;">${formatMoney(d.total)}</td>
+            <td style="width:82%; text-align:right; font-weight:700; padding:3px 8px;">Итого:</td>
+            <td style="width:18%; text-align:right; font-weight:700; padding:3px 6px;">${formatMoney(d.total)}</td>
           </tr>
+          ${vat.hasVat ? `
           <tr>
             <td style="text-align:right; font-weight:700; padding:2px 8px;">${esc(vat.labelRu)}</td>
             <td style="text-align:right; font-weight:700; padding:2px 6px;">${esc(vat.valueRu)}</td>
-          </tr>
+          </tr>` : ''}
         </table>
 
         <div style="font-size:9pt; margin-bottom:3px;">
-          Всего наименований ${rows.length}, на сумму ${formatMoney(d.total)} теңге (${esc(vat.statusText)})
+          Всего наименований ${rows.length}, на сумму ${formatMoney(d.total)} теңге${vat.hasVat ? ` (${esc(vat.statusText)})` : ''}
         </div>
         <div style="font-size:9.5pt; font-weight:700; border-bottom:2px solid #000000; padding-bottom:10px; margin-bottom:22px;">
           Всего к оплате: ${esc(wordsText)}
@@ -300,8 +301,8 @@ window.TAPS_DOCS = (function () {
       <tr>
         <td style="text-align:center;">${r.idx}</td>
         <td>${esc(r.name)}</td>
-        <td style="text-align:center;">${esc(dt.short)}</td>
-        <td>Регламент стандартов taps</td>
+        <td style="text-align:center;"></td>
+        <td></td>
         <td style="text-align:center;">${esc(r.unit)}</td>
         <td style="text-align:right;">${Math.round(r.qty)}</td>
         <td style="text-align:right;">${formatMoney(r.rate)}</td>
@@ -400,7 +401,7 @@ window.TAPS_DOCS = (function () {
           <tbody>
             ${rowsHtml}
             <tr>
-              <td colspan="5" style="text-align:right; font-weight:700; border:0; padding-right:8px;">Итого (${esc(vat.statusText)})</td>
+              <td colspan="5" style="text-align:right; font-weight:700; border:0; padding-right:8px;">Итого${vat.hasVat ? ` (${esc(vat.statusText)})` : ''}</td>
               <td style="text-align:right; font-weight:700;">${totalQty}</td>
               <td style="text-align:center;">х</td>
               <td style="text-align:right; font-weight:700;">${formatMoney(d.total)}</td>
