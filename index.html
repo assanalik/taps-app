@@ -1509,12 +1509,18 @@
               <div class="grid sm:grid-cols-2 gap-3.5">
                 <div><label class="text-[12px] text-[#475569] font-medium block mb-1">Имя</label><input id="p-first-name" type="text" placeholder="Асанали" class="apple-input" /></div>
                 <div><label class="text-[12px] text-[#475569] font-medium block mb-1">Фамилия</label><input id="p-last-name" type="text" placeholder="Кусайынов" class="apple-input" /></div>
-                <div>
+                <div class="min-w-0">
                   <label class="text-[12px] text-[#475569] font-medium flex items-center justify-between mb-1">
                     <span>Дата рождения (18+)</span>
                     <span id="p-age-calc" class="text-[11px] font-semibold text-[#1877F2]"></span>
                   </label>
-                  <input id="p-birth-date" type="date" min="1945-01-01" max="2008-12-30" onchange="onBirthDateChange()" class="apple-input tabular-nums" />
+                  <div class="relative w-full overflow-hidden rounded-xl border border-[#1877F2]/18 bg-white">
+                    <span id="p-birth-placeholder" class="pointer-events-none absolute inset-0 px-3.5 flex items-center justify-between text-[13px] text-[#64748B]">
+                      <span>Выберите дату рождения</span>
+                      <i data-lucide="calendar" class="w-4 h-4 text-[#1877F2]"></i>
+                    </span>
+                    <input id="p-birth-date" type="date" min="1945-01-01" max="2008-12-30" onchange="onBirthDateChange()" class="w-full max-w-full min-w-0 h-11 px-3.5 bg-transparent text-[14px] text-[#0F172A] outline-none tabular-nums" style="-webkit-appearance:none; appearance:none;" />
+                  </div>
                 </div>
                 <div>
                   <label class="text-[12px] text-[#475569] font-medium block mb-1">Опыт работы</label>
@@ -1560,7 +1566,22 @@
                     <option value="Весь Казахстан (Удалённо)">Весь Казахстан (Удалённо)</option>
                   </select>
                 </div>
-                <div class="sm:col-span-2"><label class="text-[12px] text-[#475569] font-medium block mb-1">О себе и ключевые навыки</label><textarea id="p-bio" rows="2" placeholder="Коротко расскажите о вашем опыте, нишах и формате работы..." class="apple-input"></textarea></div>
+                <div class="sm:col-span-2">
+                  <label class="text-[12px] text-[#475569] font-medium block mb-1">Статус занятости (виден клиентам)</label>
+                  <select id="p-status" class="apple-input">
+                    <option value="available">🟢 Свободен — беру новые проекты</option>
+                    <option value="collab">✨ Открыт к сотрудничеству и партнёрству</option>
+                    <option value="working">🔵 Работаю над проектом (отвечаю по возможности)</option>
+                    <option value="busy">⏳ Занят на ближайшую неделю</option>
+                  </select>
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="text-[12px] text-[#475569] font-medium flex items-center justify-between mb-1">
+                    <span>О себе и ключевые навыки</span>
+                    <span id="p-bio-count" class="text-[11px] font-semibold text-[#64748B] tabular-nums">0 симв. (реком. от 150)</span>
+                  </label>
+                  <textarea id="p-bio" rows="6" oninput="updateBioCounter()" placeholder="Подробно расскажите о вашем опыте, нишах, инструментах, форматах работы и результатах, которыми вы гордитесь (от 150 символов)..." class="apple-input leading-relaxed py-3"></textarea>
+                </div>
               </div>
 
               <div class="pt-4 border-t border-[#1877F2]/10 space-y-3.5">
@@ -1568,6 +1589,7 @@
                 <div class="grid sm:grid-cols-2 gap-3.5">
                   <div><label class="text-[12px] text-[#475569] font-medium block mb-1">Telegram (ссылка или @username)</label><input id="p-tg-url" type="text" oninput="syncSlugFromTelegram()" placeholder="https://t.me/username" class="apple-input" /></div>
                   <div><label class="text-[12px] text-[#475569] font-medium block mb-1">Instagram (ссылка или @username)</label><input id="p-ig-url" type="text" placeholder="https://instagram.com/username" class="apple-input" /></div>
+                  <div class="sm:col-span-2"><label class="text-[12px] text-[#475569] font-medium block mb-1">WhatsApp (номер +7... или ссылка wa.me)</label><input id="p-wa-url" type="text" placeholder="+7 777 123 45 67" class="apple-input" /></div>
                   <div class="sm:col-span-2">
                     <label class="text-[12px] text-[#475569] font-medium block mb-1" data-i18n="prof_lbl_slug">Адрес публичного портфолио (= никнейм Telegram)</label>
                     <div class="flex items-center gap-2">
@@ -1715,9 +1737,12 @@
         </div>
         <button type="button" onclick="closeModal('spec-picker-modal')" class="p-2 rounded-full hover:bg-[#F4F8FF]"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
-      <div class="relative shrink-0">
-        <i data-lucide="search" class="w-4 h-4 text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-        <input id="spec-search-input" type="text" oninput="renderSpecPickerList()" placeholder="Поиск: видеограф, мобилограф, UX/UI, таргетолог..." class="apple-input pl-10" />
+      <div class="flex gap-2 shrink-0">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-4 h-4 text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input id="spec-search-input" type="text" oninput="renderSpecPickerList()" placeholder="Поиск или своя специализация..." class="apple-input pl-10" />
+        </div>
+        <button type="button" onclick="addCustomSpec()" class="px-3.5 rounded-xl btn-subtle text-[12px] font-semibold shrink-0">+ Своя</button>
       </div>
       <div id="spec-picker-list" class="flex-1 overflow-y-auto space-y-1.5 pr-1"></div>
       <div class="pt-2 border-t border-[#1877F2]/10 flex items-center justify-between gap-2 shrink-0">
@@ -1988,7 +2013,7 @@
     <input id="sup-msg" type="text" placeholder="Ваш вопрос..." class="apple-input apple-input-sm" />
     <div class="flex gap-2">
       <button type="button" onclick="sendSupportMsg()" class="flex-1 py-2 rounded-full btn-apple text-[12px] font-medium">Отправить</button>
-      <a href="https://t.me/taps_support_kz" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-full btn-ghost text-[12px] font-medium">Telegram ↗</a>
+      <a href="https://t.me/gymconnect_kz" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-full btn-ghost text-[12px] font-medium">Telegram ↗</a>
     </div>
   </div>
 
@@ -2002,12 +2027,12 @@
   <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full bg-[#0F172A]/95 backdrop-blur-md text-white text-[13px] font-medium shadow-xl max-w-[90vw] text-center"></div>
 
   <!-- Classic Modular Scripts (Cache-busted for instant Telegram Mini App updates!) -->
-  <script src="js/config.js?v=20261230b"></script>
-  <script src="js/state.js?v=20261230b"></script>
-  <script src="js/visuals.js?v=20261230b"></script>
-  <script src="js/i18n.js?v=20261230b"></script>
-  <script src="js/documents.js?v=20261230b"></script>
-  <script src="js/app.js?v=20261230b"></script>
-  <script src="js/backend.js?v=20261230b"></script>
+  <script src="js/config.js?v=20261230c"></script>
+  <script src="js/state.js?v=20261230c"></script>
+  <script src="js/visuals.js?v=20261230c"></script>
+  <script src="js/i18n.js?v=20261230c"></script>
+  <script src="js/documents.js?v=20261230c"></script>
+  <script src="js/app.js?v=20261230c"></script>
+  <script src="js/backend.js?v=20261230c"></script>
 </body>
 </html>

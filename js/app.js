@@ -641,6 +641,7 @@
       const max18 = getMaxBirthDate18();
       bdEl.max = max18;
       bdEl.value = S.birthDate || '';
+      updateBirthDatePlaceholder(bdEl.value);
     }
     updateAgeCalcBadge(S.birthDate, S.age);
     const expNum = S.experienceYears !== undefined && S.experienceYears !== null ? Number(S.experienceYears) : 0;
@@ -650,9 +651,12 @@
     setVal('p-spec-only', rawSpec);
     renderSpecChips(rawSpec);
     setVal('p-city', S.city || (String(S.spec || '').split('•')[1] || '').trim());
+    setVal('p-status', S.workStatus || 'available');
     setVal('p-bio', S.bio || '');
+    updateBioCounter();
     setVal('p-tg-url', S.telegramUrl || '');
     setVal('p-ig-url', S.instagramUrl || '');
+    setVal('p-wa-url', S.whatsappUrl || '');
     const tgHandle = extractTgUsername(S.telegramUrl);
     if (tgHandle) S.slug = tgHandle;
     setVal('p-slug', S.slug);
@@ -725,6 +729,7 @@
     'SEO-специалист',
     'SMM-специалист',
     'UX/UI-дизайнер',
+    'Vibe Coder (Вайб-кодер)',
     'Бухгалтер РК (ИП / ТОО / ЭСФ)',
     'Веб-дизайнер',
     'Видеограф',
@@ -780,11 +785,16 @@
   window.renderSpecPickerList = function () {
     const list = $('spec-picker-list');
     if (!list) return;
-    const q = ($('spec-search-input')?.value || '').trim().toLowerCase();
+    const rawQ = ($('spec-search-input')?.value || '').trim();
+    const q = rawQ.toLowerCase();
     const selected = new Set(getSelectedSpecs());
-    const filtered = SPECIALIZATIONS_LIST.filter(item => !q || item.toLowerCase().includes(q));
+    const allKnown = Array.from(new Set([...SPECIALIZATIONS_LIST, ...selected])).sort((a, b) => a.localeCompare(b, 'ru'));
+    const filtered = allKnown.filter(item => !q || item.toLowerCase().includes(q));
     if ($('spec-selected-count')) $('spec-selected-count').textContent = `Выбрано: ${selected.size}`;
-    list.innerHTML = filtered.length ? filtered.map(item => {
+    const addCustomHtml = (rawQ && !allKnown.some(x => x.toLowerCase() === q))
+      ? `<button type="button" onclick="addCustomSpec()" class="w-full px-3.5 py-3 rounded-xl border border-dashed border-[#1877F2] bg-[#F4F8FF] text-[#1877F2] text-[13px] font-semibold text-left">+ Добавить свою специализацию: «${esc(rawQ)}»</button>`
+      : '';
+    list.innerHTML = addCustomHtml + (filtered.length ? filtered.map(item => {
       const on = selected.has(item);
       const safe = esc(item).replace(/'/g, "\\'");
       return `
@@ -792,7 +802,27 @@
           <span>${esc(item)}</span>
           <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] ${on ? 'bg-[#1877F2] text-white' : 'border border-[#CBD5E1]'}">${on ? '✓' : ''}</span>
         </button>`;
-    }).join('') : '<div class="p-6 text-center text-[13px] text-[#64748B]">Ничего не найдено</div>';
+    }).join('') : (!addCustomHtml ? '<div class="p-6 text-center text-[13px] text-[#64748B]">Введите свою специализацию и нажмите «+ Своя»</div>' : ''));
+  };
+
+  window.addCustomSpec = function () {
+    const inp = $('spec-search-input');
+    const raw = (inp?.value || '').trim();
+    if (!raw) {
+      showToast('Введите название вашей специализации в поле поиска');
+      if (inp) inp.focus();
+      return;
+    }
+    const clean = raw.replace(/,/g, '').slice(0, 60);
+    const set = new Set(getSelectedSpecs());
+    set.add(clean);
+    const val = Array.from(set).join(', ');
+    S.specOnly = val;
+    if ($('p-spec-only')) $('p-spec-only').value = val;
+    if (inp) inp.value = '';
+    renderSpecChips(val);
+    renderSpecPickerList();
+    showToast(`Добавлена специализация: ${clean}`);
   };
 
   window.toggleSpecItem = function (item) {
@@ -854,17 +884,26 @@
     el.textContent = age ? formatYearsRu(age) : '';
   }
 
+  function updateBirthDatePlaceholder(iso) {
+    const ph = $('p-birth-placeholder');
+    const inp = $('p-birth-date');
+    if (ph) ph.classList.toggle('hidden', !!iso);
+    if (inp) inp.style.color = iso ? '#0F172A' : 'transparent';
+  }
+
   window.onBirthDateChange = function () {
     const inp = $('p-birth-date');
     const iso = inp?.value || '';
     const age = calcAgeFromIso(iso);
     if (iso && (age === null || age < 18)) {
       if (inp) inp.value = S.birthDate || '';
+      updateBirthDatePlaceholder(S.birthDate || '');
       showToast('Регистрация и профиль в taps доступны с 18 лет');
       return;
     }
     S.birthDate = iso;
     S.age = age;
+    updateBirthDatePlaceholder(iso);
     updateAgeCalcBadge(iso, S.age);
   };
 
@@ -875,6 +914,16 @@
     if (inp) inp.value = String(next);
     S.experienceYears = next;
     updateExperienceDisplay(next);
+  };
+
+  window.updateBioCounter = function () {
+    const el = $('p-bio-count');
+    const len = ($('p-bio')?.value || '').trim().length;
+    if (!el) return;
+    el.textContent = len >= 150 ? `${len} симв. ✓` : `${len} / 150+ симв.`;
+    el.className = len >= 150
+      ? 'text-[11px] font-semibold text-[#10B981] tabular-nums'
+      : 'text-[11px] font-semibold text-[#64748B] tabular-nums';
   };
 
   window.syncSlugFromTelegram = function () {
@@ -894,9 +943,11 @@
     S.specOnly = $('p-spec-only')?.value?.trim() || '';
     S.city = $('p-city')?.value?.trim() || '';
     S.spec = [S.specOnly, S.city].filter(Boolean).join(' • ');
+    S.workStatus = $('p-status')?.value || 'available';
     S.bio = $('p-bio')?.value?.trim() || '';
     S.telegramUrl = $('p-tg-url')?.value?.trim() || '';
     S.instagramUrl = $('p-ig-url')?.value?.trim() || '';
+    S.whatsappUrl = $('p-wa-url')?.value?.trim() || '';
     const tgHandle = extractTgUsername(S.telegramUrl);
     S.slug = tgHandle || ($('p-slug')?.value?.trim() || S.slug || 'user').replace(/[^a-zA-Z0-9_-]/g, '') || 'user';
     S.supName = $('p-sup-name')?.value?.trim() || '';
@@ -1604,10 +1655,23 @@
     if ($('pub-url')) $('pub-url').textContent = url;
     if ($('pub-qr-box')) $('pub-qr-box').innerHTML = V.buildQrSvg(url);
     if ($('pub-socials')) {
+      const statusMap = {
+        available: '🟢 Свободен — беру проекты',
+        collab: '✨ Открыт к сотрудничеству',
+        working: '🔵 Работаю над проектом',
+        busy: '⏳ Занят на ближайшую неделю'
+      };
       const links = [];
+      if (S.workStatus && statusMap[S.workStatus]) {
+        links.push(`<span class="px-3.5 py-2 rounded-full pill-emerald text-[12px] font-semibold">${statusMap[S.workStatus]}</span>`);
+      }
       if (S.telegramUrl) {
         const tgHref = S.telegramUrl.startsWith('http') ? S.telegramUrl : 'https://t.me/' + S.telegramUrl.replace(/^@/, '');
-        links.push(`<a href="${esc(tgHref)}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-full btn-apple text-[12px] font-semibold">Написать в Telegram ↗</a>`);
+        links.push(`<a href="${esc(tgHref)}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-full btn-apple text-[12px] font-semibold">Telegram ↗</a>`);
+      }
+      if (S.whatsappUrl) {
+        const waClean = S.whatsappUrl.startsWith('http') ? S.whatsappUrl : 'https://wa.me/' + S.whatsappUrl.replace(/\D/g, '');
+        links.push(`<a href="${esc(waClean)}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-full btn-ghost text-[12px] font-semibold">WhatsApp ↗</a>`);
       }
       if (S.instagramUrl) {
         const igHref = S.instagramUrl.startsWith('http') ? S.instagramUrl : 'https://instagram.com/' + S.instagramUrl.replace(/^@/, '');
