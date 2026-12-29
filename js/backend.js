@@ -384,7 +384,30 @@
 
   window.deleteAccount = async function () {
     if (!currentUser) { orig.deleteAccount(); return; }
-    toast('Запрос на удаление аккаунта: напишите в поддержку taps — удалим данные в течение 3 рабочих дней');
+    if (!window.confirm('Удалить ваш кабинет и все данные (профиль, реквизиты, сделки и кейсы) безвозвратно?')) return;
+    try {
+      const { data } = await sb.auth.getSession();
+      const token = data?.session?.access_token;
+      const res = await fetch(`${C.SUPABASE_URL}/functions/v1/delete-account`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          apikey: C.SUPABASE_ANON_KEY,
+          Authorization: 'Bearer ' + token
+        }
+      });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok) { toast('Ошибка удаления: ' + (out.error || res.status)); return; }
+      await sb.auth.signOut();
+      currentUser = null;
+      currentProfile = null;
+      window.resetTapsState();
+      refresh();
+      if (typeof window.showView === 'function') window.showView('landing');
+      toast('Кабинет и все данные удалены');
+    } catch (e) {
+      toast('Ошибка удаления аккаунта');
+    }
   };
 
   /* ------------------------------------------------------------------------
