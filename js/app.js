@@ -636,10 +636,19 @@
     const nameParts = String(S.displayName || '').trim().split(/\s+/);
     setVal('p-first-name', S.firstName || nameParts[0] || '');
     setVal('p-last-name', S.lastName || nameParts.slice(1).join(' ') || '');
-    setVal('p-birth-date', S.birthDate || '');
+    const bdEl = $('p-birth-date');
+    if (bdEl) {
+      const max18 = getMaxBirthDate18();
+      bdEl.max = max18;
+      bdEl.value = S.birthDate || '';
+    }
     updateAgeCalcBadge(S.birthDate, S.age);
-    setVal('p-experience', S.experienceYears !== undefined && S.experienceYears !== null ? S.experienceYears : 0);
-    setVal('p-spec-only', S.specOnly || String(S.spec || '').split('•')[0].trim());
+    const expNum = S.experienceYears !== undefined && S.experienceYears !== null ? Number(S.experienceYears) : 0;
+    setVal('p-experience', expNum);
+    updateExperienceDisplay(expNum);
+    const rawSpec = S.specOnly || String(S.spec || '').split('•')[0].trim();
+    setVal('p-spec-only', rawSpec);
+    renderSpecChips(rawSpec);
     setVal('p-city', S.city || (String(S.spec || '').split('•')[1] || '').trim());
     setVal('p-bio', S.bio || '');
     setVal('p-tg-url', S.telegramUrl || '');
@@ -706,6 +715,120 @@
     showToast('Фотография удалена');
   };
 
+  const SPECIALIZATIONS_LIST = [
+    '3D-дизайнер',
+    'AI-специалист / Промпт-инженер',
+    'Backend-разработчик',
+    'Frontend-разработчик',
+    'Fullstack-разработчик',
+    'Motion-дизайнер (Моушн)',
+    'SEO-специалист',
+    'SMM-специалист',
+    'UX/UI-дизайнер',
+    'Бухгалтер РК (ИП / ТОО / ЭСФ)',
+    'Веб-дизайнер',
+    'Видеограф',
+    'Видеомонтажёр',
+    'Графический дизайнер',
+    'Дизайнер инфографики (Kaspi / WB)',
+    'Дизайнер презентаций и КП',
+    'Дизайнер упаковки и меню',
+    'Звукорежиссёр / Саунд-дизайнер',
+    'Иллюстратор',
+    'Контекстолог (Google / Яндекс)',
+    'Копирайтер',
+    'Маркетолог / Стратег',
+    'Маркетплейс-менеджер (Kaspi / WB)',
+    'Мобилограф',
+    'Мобильный разработчик (iOS / Android)',
+    'Ноукод-разработчик (Tilda / Webflow)',
+    'Проджект-менеджер',
+    'Продюсер Reels / YouTube',
+    'Редактор / Корректор',
+    'Сценарист',
+    'Таргетолог (Meta Ads)',
+    'Таргетолог (TikTok Ads)',
+    'Фотограф (коммерческий / предметный)',
+    'Чат-бот разработчик (Telegram / WhatsApp)',
+    'Юрист РК (Договоры / IP)'
+  ].sort((a, b) => a.localeCompare(b, 'ru'));
+
+  function getSelectedSpecs() {
+    const raw = ($('p-spec-only')?.value || S.specOnly || '').trim();
+    if (!raw) return [];
+    return raw.split(/\s*,\s*/).map(s => s.trim()).filter(Boolean);
+  }
+
+  function renderSpecChips(rawSpec) {
+    const box = $('p-spec-chips');
+    if (!box) return;
+    const items = String(rawSpec || '').split(/\s*,\s*/).map(s => s.trim()).filter(Boolean);
+    if (!items.length) {
+      box.innerHTML = '<span class="text-[#64748B]">Выберите специализации...</span>';
+      return;
+    }
+    box.innerHTML = items.map(s => `<span class="px-2.5 py-1 rounded-full pill-accent text-[11.5px] font-semibold">${esc(s)}</span>`).join('');
+  }
+
+  window.openSpecPicker = function () {
+    if ($('spec-search-input')) $('spec-search-input').value = '';
+    renderSpecPickerList();
+    $('spec-picker-modal')?.classList.remove('hidden');
+    refreshIcons();
+  };
+
+  window.renderSpecPickerList = function () {
+    const list = $('spec-picker-list');
+    if (!list) return;
+    const q = ($('spec-search-input')?.value || '').trim().toLowerCase();
+    const selected = new Set(getSelectedSpecs());
+    const filtered = SPECIALIZATIONS_LIST.filter(item => !q || item.toLowerCase().includes(q));
+    if ($('spec-selected-count')) $('spec-selected-count').textContent = `Выбрано: ${selected.size}`;
+    list.innerHTML = filtered.length ? filtered.map(item => {
+      const on = selected.has(item);
+      const safe = esc(item).replace(/'/g, "\\'");
+      return `
+        <button type="button" onclick="toggleSpecItem('${safe}')" class="w-full px-3.5 py-3 rounded-xl border ${on ? 'border-[#1877F2] bg-[#EFF5FF] text-[#1877F2] font-semibold' : 'border-[#1877F2]/12 bg-white text-[#0F172A]'} text-[13px] text-left flex items-center justify-between gap-2 transition">
+          <span>${esc(item)}</span>
+          <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] ${on ? 'bg-[#1877F2] text-white' : 'border border-[#CBD5E1]'}">${on ? '✓' : ''}</span>
+        </button>`;
+    }).join('') : '<div class="p-6 text-center text-[13px] text-[#64748B]">Ничего не найдено</div>';
+  };
+
+  window.toggleSpecItem = function (item) {
+    const set = new Set(getSelectedSpecs());
+    if (set.has(item)) set.delete(item);
+    else set.add(item);
+    const val = Array.from(set).join(', ');
+    S.specOnly = val;
+    if ($('p-spec-only')) $('p-spec-only').value = val;
+    renderSpecChips(val);
+    renderSpecPickerList();
+  };
+
+  function getMaxBirthDate18() {
+    const d = new Date();
+    d.setFullYear(d.getFullYear() - 18);
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return `${d.getFullYear()}-${mm}-${dd}`;
+  }
+
+  function formatYearsRu(n) {
+    const v = Math.abs(Number(n || 0));
+    const mod100 = v % 100;
+    const mod10 = v % 10;
+    if (mod100 >= 11 && mod100 <= 19) return `${v} лет`;
+    if (mod10 === 1) return `${v} год`;
+    if (mod10 >= 2 && mod10 <= 4) return `${v} года`;
+    return `${v} лет`;
+  }
+
+  function updateExperienceDisplay(val) {
+    const el = $('p-exp-display');
+    if (el) el.textContent = formatYearsRu(val);
+  }
+
   function extractTgUsername(raw) {
     const s = String(raw || '').trim();
     if (!s) return '';
@@ -721,30 +844,37 @@
     let age = now.getFullYear() - dob.getFullYear();
     const m = now.getMonth() - dob.getMonth();
     if (m < 0 || (m === 0 && now.getDate() < dob.getDate())) age--;
-    return age >= 10 && age <= 100 ? age : null;
+    return age >= 0 && age <= 100 ? age : null;
   }
 
   function updateAgeCalcBadge(iso, fallbackAge) {
     const el = $('p-age-calc');
     if (!el) return;
     const age = calcAgeFromIso(iso) || fallbackAge;
-    el.textContent = age ? `${age} лет` : '';
+    el.textContent = age ? formatYearsRu(age) : '';
   }
 
   window.onBirthDateChange = function () {
-    const iso = $('p-birth-date')?.value || '';
+    const inp = $('p-birth-date');
+    const iso = inp?.value || '';
+    const age = calcAgeFromIso(iso);
+    if (iso && (age === null || age < 18)) {
+      if (inp) inp.value = S.birthDate || '';
+      showToast('Регистрация и профиль в taps доступны с 18 лет');
+      return;
+    }
     S.birthDate = iso;
-    S.age = calcAgeFromIso(iso);
+    S.age = age;
     updateAgeCalcBadge(iso, S.age);
   };
 
   window.stepExperience = function (delta) {
     const inp = $('p-experience');
-    if (!inp) return;
-    const cur = Math.max(0, Number(inp.value || 0));
+    const cur = Math.max(0, Number((inp ? inp.value : S.experienceYears) || 0));
     const next = Math.max(0, Math.min(50, cur + delta));
-    inp.value = next;
+    if (inp) inp.value = String(next);
     S.experienceYears = next;
+    updateExperienceDisplay(next);
   };
 
   window.syncSlugFromTelegram = function () {

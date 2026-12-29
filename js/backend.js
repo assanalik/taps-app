@@ -169,7 +169,9 @@
       S.instagramUrl = p.instagram_url || '';
       S.specOnly = String(p.spec || '').split('•')[0].trim();
       S.spec = p.spec || [S.specOnly, S.city].filter(Boolean).join(' • ');
-      S.slug = p.telegram_username ? p.telegram_username.replace(/^@/, '') : (p.slug || S.slug);
+      const cleanTgUser = p.telegram_username ? p.telegram_username.replace(/^@/, '') : '';
+      const safeSlug = cleanTgUser || (p.slug && !/^tg\d+$/i.test(p.slug) ? p.slug : '');
+      S.slug = safeSlug;
       S.role = p.role || S.role;
       S.plan = p.plan || 'free';
       S.planExpiresAt = p.plan_expires_at || null;
@@ -358,7 +360,11 @@
     if (!currentUser) { orig.toggleLinkedAuth(method); return; }
     if (S.linked[method]) { toast(`${method} уже привязан`); return; }
     if (method === 'Google') {
-      if (inTelegram) { toast('Привяжите Google в веб-версии taps (в браузере)'); return; }
+      if (inTelegram) {
+        toast('Открываем taps в браузере (Google запрещает OAuth внутри WebView Telegram)...');
+        if (tg && typeof tg.openLink === 'function') tg.openLink(redirectUrl());
+        return;
+      }
       const { error } = await sb.auth.linkIdentity({ provider: 'google', options: { redirectTo: redirectUrl() } });
       if (error) toast('Google: ' + error.message);
       return;
@@ -376,7 +382,20 @@
   window.applyPlan = function (planKey) {
     if (!currentUser) { orig.applyPlan(planKey); return; }
     if (planKey === S.plan) return;
-    toast('Смена тарифа станет доступна после подключения онлайн-оплаты подписки');
+    if (planKey === 'free') {
+      toast('Для отключения тарифа напишите в поддержку taps');
+      return;
+    }
+    const label = String(planKey || 'pro').toUpperCase();
+    const who = S.displayName || S.slug || 'пользователь taps';
+    const msg = encodeURIComponent(`Здравствуйте! Хочу подключить тариф taps ${label} (${who}).`);
+    const url = `https://t.me/gymconnect_kz?text=${msg}`;
+    if (tg && typeof tg.openTelegramLink === 'function') {
+      tg.openTelegramLink(url);
+    } else {
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+    toast(`Открываем чат для подключения тарифа ${label}...`);
   };
 
   window.deleteAccount = async function () {

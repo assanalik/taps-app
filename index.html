@@ -916,19 +916,19 @@
     <!-- Left Sidebar -->
     <aside id="cab-sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-[272px] bg-white/95 backdrop-blur-xl border-r border-[#1877F2]/10 flex flex-col justify-between p-4 -translate-x-full lg:translate-x-0 transition-transform duration-200 shrink-0">
       <div class="space-y-4 overflow-y-auto no-scrollbar">
-        <!-- TOP: User Personal Profile right at the top of the menu (Avatar on top, full name below — NO ellipsis truncation!) -->
+        <!-- TOP: User Personal Profile right at the top of the menu (Avatar on top, full name + plan pill cleanly below!) -->
         <div class="relative">
-          <button type="button" onclick="toggleMobileSide(false)" class="lg:hidden absolute top-2 right-2 z-10 p-1.5 rounded-xl text-[#475569] hover:bg-white/80" aria-label="Закрыть"><i data-lucide="x" class="w-4 h-4"></i></button>
+          <button type="button" onclick="toggleMobileSide(false)" class="lg:hidden absolute top-2.5 right-2.5 z-10 p-1.5 rounded-xl text-[#475569] hover:bg-white/80" aria-label="Закрыть"><i data-lucide="x" class="w-4 h-4"></i></button>
           <button type="button" onclick="switchTab('profile')" id="dnav-profile" class="w-full p-3.5 rounded-2xl bg-[#F4F8FF] hover:bg-[#E7F1FF] border border-[#1877F2]/12 transition flex flex-col items-start gap-2.5 text-left">
-            <div class="flex items-center justify-between w-full pr-6 lg:pr-0">
-              <div id="side-avatar" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#2B8BFF] to-[#1877F2] text-white flex items-center justify-center font-bold text-[15px] shrink-0 overflow-hidden shadow-sm">АН</div>
-              <span id="side-plan-badge" class="px-2.5 py-0.5 rounded-full pill-accent text-[10.5px] font-semibold">FREE</span>
-            </div>
-            <div class="w-full space-y-0.5">
+            <div id="side-avatar" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#2B8BFF] to-[#1877F2] text-white flex items-center justify-center font-bold text-[15px] shrink-0 overflow-hidden shadow-sm">АН</div>
+            <div class="w-full space-y-1">
               <div id="side-name" class="font-bold text-[14.5px] text-[#0F172A] leading-snug break-words">Профиль taps</div>
-              <div class="text-[11.5px] text-[#1877F2] font-medium flex items-center justify-between">
-                <span data-i18n="nav_profile_sub">Профиль и настройки</span>
-                <i data-lucide="chevron-right" class="w-3.5 h-3.5 shrink-0"></i>
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span id="side-plan-badge" class="px-2 py-0.5 rounded-full pill-accent text-[10px] font-bold uppercase shrink-0">FREE</span>
+                  <span class="text-[11.5px] text-[#1877F2] font-medium truncate" data-i18n="nav_profile_sub">Профиль и настройки</span>
+                </div>
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-[#1877F2] shrink-0"></i>
               </div>
             </div>
           </button>
@@ -1466,17 +1466,17 @@
           <div class="grid lg:grid-cols-12 gap-5">
             <!-- Left Column -->
             <div class="lg:col-span-5 space-y-5">
-              <!-- Avatar -->
+              <!-- Avatar (Larger preview + perfectly centered buttons) -->
               <div class="glass-card rounded-[24px] p-6 space-y-4">
                 <div class="font-bold text-[14.5px] text-[#0F172A]" data-i18n="prof_photo">Фотография профиля</div>
-                <div class="flex items-center gap-4">
-                  <div id="prof-avatar" class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#2B8BFF] to-[#1877F2] text-white flex items-center justify-center font-bold text-[20px] overflow-hidden shrink-0">АН</div>
-                  <div class="flex flex-wrap gap-2">
-                    <label class="px-4 py-2 rounded-full btn-apple text-[12px] font-semibold cursor-pointer">
+                <div class="flex flex-col sm:flex-row items-center gap-4">
+                  <div id="prof-avatar" class="w-24 h-24 rounded-3xl bg-gradient-to-br from-[#2B8BFF] to-[#1877F2] text-white flex items-center justify-center font-bold text-[26px] overflow-hidden shrink-0 shadow-md">АН</div>
+                  <div class="flex flex-wrap justify-center sm:justify-start gap-2 w-full">
+                    <label class="px-5 py-2.5 rounded-full btn-apple text-[12.5px] font-semibold cursor-pointer inline-flex items-center justify-center text-center">
                       <span data-i18n="prof_upload">Загрузить фото</span>
                       <input type="file" accept="image/*" onchange="handleAvatarUpload(this)" class="hidden" />
                     </label>
-                    <button type="button" onclick="removeAvatar()" class="px-3.5 py-2 rounded-full btn-ghost text-[12px] font-medium" data-i18n="prof_remove">Удалить</button>
+                    <button type="button" onclick="removeAvatar()" class="px-4 py-2.5 rounded-full btn-ghost text-[12.5px] font-semibold inline-flex items-center justify-center" data-i18n="prof_remove">Удалить</button>
                   </div>
                 </div>
               </div>
@@ -1511,63 +1511,52 @@
                 <div><label class="text-[12px] text-[#475569] font-medium block mb-1">Фамилия</label><input id="p-last-name" type="text" placeholder="Кусайынов" class="apple-input" /></div>
                 <div>
                   <label class="text-[12px] text-[#475569] font-medium flex items-center justify-between mb-1">
-                    <span>Дата рождения</span>
+                    <span>Дата рождения (18+)</span>
                     <span id="p-age-calc" class="text-[11px] font-semibold text-[#1877F2]"></span>
                   </label>
-                  <input id="p-birth-date" type="date" onchange="onBirthDateChange()" class="apple-input tabular-nums" />
+                  <input id="p-birth-date" type="date" min="1945-01-01" max="2008-12-30" onchange="onBirthDateChange()" class="apple-input tabular-nums" />
                 </div>
                 <div>
-                  <label class="text-[12px] text-[#475569] font-medium block mb-1">Опыт работы (лет)</label>
+                  <label class="text-[12px] text-[#475569] font-medium block mb-1">Опыт работы</label>
                   <div class="flex items-center gap-2">
-                    <button type="button" onclick="stepExperience(-1)" class="w-11 h-11 rounded-xl btn-ghost font-bold text-[18px] flex items-center justify-center shrink-0" aria-label="Уменьшить">−</button>
-                    <input id="p-experience" type="number" min="0" max="50" value="0" class="apple-input text-center font-bold tabular-nums" />
-                    <button type="button" onclick="stepExperience(1)" class="w-11 h-11 rounded-xl btn-ghost font-bold text-[18px] flex items-center justify-center shrink-0" aria-label="Увеличить">+</button>
+                    <button type="button" onclick="stepExperience(-1)" class="w-11 h-11 rounded-xl btn-ghost font-bold text-[20px] flex items-center justify-center shrink-0 select-none" aria-label="Уменьшить">−</button>
+                    <div id="p-exp-display" class="flex-1 h-11 rounded-xl bg-[#F4F8FF] border border-[#1877F2]/15 flex items-center justify-center font-bold text-[14px] text-[#0F172A] tabular-nums select-none">0 лет</div>
+                    <input id="p-experience" type="hidden" value="0" />
+                    <button type="button" onclick="stepExperience(1)" class="w-11 h-11 rounded-xl btn-ghost font-bold text-[20px] flex items-center justify-center shrink-0 select-none" aria-label="Увеличить">+</button>
                   </div>
                 </div>
-                <div>
-                  <label class="text-[12px] text-[#475569] font-medium block mb-1">Специализация</label>
-                  <select id="p-spec-only" class="apple-input">
-                    <option value="">Выберите специализацию</option>
-                    <option value="Таргетолог (Meta / TikTok)">Таргетолог (Meta / TikTok)</option>
-                    <option value="Видеограф / Reels-мейкер">Видеограф / Reels-мейкер</option>
-                    <option value="Моушн-дизайнер">Моушн-дизайнер</option>
-                    <option value="Дизайнер / Инфографика Kaspi">Дизайнер / Инфографика Kaspi</option>
-                    <option value="SMM-специалист">SMM-специалист</option>
-                    <option value="Веб-дизайнер / UI-UX">Веб-дизайнер / UI-UX</option>
-                    <option value="Разработчик сайтов / IT">Разработчик сайтов / IT</option>
-                    <option value="Маркетолог / Аудит">Маркетолог / Аудит</option>
-                    <option value="Копирайтер / Сценарист">Копирайтер / Сценарист</option>
-                    <option value="Презентации / КП / Упаковка">Презентации / КП / Упаковка</option>
-                    <option value="Бухгалтер РК">Бухгалтер РК</option>
-                    <option value="Юрист РК">Юрист РК</option>
-                    <option value="Продюсер / Проджект-менеджер">Продюсер / Проджект-менеджер</option>
-                    <option value="Другое">Другое</option>
-                  </select>
+                <div class="sm:col-span-2">
+                  <label class="text-[12px] text-[#475569] font-medium block mb-1">Специализации (можно выбрать несколько)</label>
+                  <button type="button" onclick="openSpecPicker()" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-[#1877F2]/18 hover:border-[#1877F2]/40 transition text-left flex items-center justify-between gap-2">
+                    <div id="p-spec-chips" class="flex flex-wrap gap-1.5 flex-1 text-[13px] text-[#64748B]">Выберите специализации...</div>
+                    <i data-lucide="search" class="w-4 h-4 text-[#1877F2] shrink-0"></i>
+                  </button>
+                  <input id="p-spec-only" type="hidden" value="" />
                 </div>
-                <div>
+                <div class="sm:col-span-2">
                   <label class="text-[12px] text-[#475569] font-medium block mb-1">Город / Область (РК)</label>
                   <select id="p-city" class="apple-input">
-                    <option value="">Выберите город</option>
+                    <option value="">Выберите город или область</option>
                     <option value="Алматы">Алматы</option>
                     <option value="Астана">Астана</option>
                     <option value="Шымкент">Шымкент</option>
-                    <option value="Караганда">Караганда</option>
-                    <option value="Актобе">Актобе</option>
-                    <option value="Атырау">Атырау</option>
-                    <option value="Актау">Актау</option>
-                    <option value="Павлодар">Павлодар</option>
-                    <option value="Усть-Каменогорск">Усть-Каменогорск</option>
-                    <option value="Семей">Семей</option>
-                    <option value="Костанай">Костанай</option>
-                    <option value="Кызылорда">Кызылорда</option>
-                    <option value="Тараз">Тараз</option>
-                    <option value="Уральск">Уральск</option>
-                    <option value="Петропавловск">Петропавловск</option>
-                    <option value="Туркестан">Туркестан</option>
-                    <option value="Кокшетау">Кокшетау</option>
-                    <option value="Талдыкорган">Талдыкорган</option>
-                    <option value="Жезказган">Жезказган</option>
-                    <option value="Конаев">Конаев</option>
+                    <option value="Актау">Актау (Мангистауская обл.)</option>
+                    <option value="Актобе">Актобе (Актюбинская обл.)</option>
+                    <option value="Атырау">Атырау (Атырауская обл.)</option>
+                    <option value="Жезказган">Жезказган (Улытауская обл.)</option>
+                    <option value="Караганда">Караганда (Карагандинская обл.)</option>
+                    <option value="Кокшетау">Кокшетау (Акмолинская обл.)</option>
+                    <option value="Конаев">Конаев (Алматинская обл.)</option>
+                    <option value="Костанай">Костанай (Костанайская обл.)</option>
+                    <option value="Кызылорда">Кызылорда (Кызылординская обл.)</option>
+                    <option value="Павлодар">Павлодар (Павлодарская обл.)</option>
+                    <option value="Петропавловск">Петропавловск (СКО)</option>
+                    <option value="Семей">Семей (Абайская обл.)</option>
+                    <option value="Талдыкорган">Талдыкорган (Жетысуская обл.)</option>
+                    <option value="Тараз">Тараз (Жамбылская обл.)</option>
+                    <option value="Туркестан">Туркестан (Туркестанская обл.)</option>
+                    <option value="Уральск">Уральск (ЗКО)</option>
+                    <option value="Усть-Каменогорск">Усть-Каменогорск (ВКО)</option>
                     <option value="Весь Казахстан (Удалённо)">Весь Казахстан (Удалённо)</option>
                   </select>
                 </div>
@@ -1713,6 +1702,28 @@
         <button type="button" onclick="closeModal('esf-modal')" class="p-2 rounded-full hover:bg-[#F4F8FF]"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div id="esf-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Searchable Multi-Select Specialization Picker Modal (Alphabetical, 35+ Professions) -->
+  <div id="spec-picker-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 mobile-sheet-backdrop">
+    <div class="bg-white rounded-[26px] max-w-lg w-full p-5 sm:p-6 space-y-4 shadow-2xl max-h-[88vh] flex flex-col mobile-sheet-panel">
+      <div class="flex items-center justify-between gap-2 shrink-0">
+        <div>
+          <h3 class="text-[18px] font-bold text-[#0F172A]">Выберите специализации</h3>
+          <p class="text-[12px] text-[#475569]">Можно выбрать несколько профессий • список по алфавиту</p>
+        </div>
+        <button type="button" onclick="closeModal('spec-picker-modal')" class="p-2 rounded-full hover:bg-[#F4F8FF]"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="relative shrink-0">
+        <i data-lucide="search" class="w-4 h-4 text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+        <input id="spec-search-input" type="text" oninput="renderSpecPickerList()" placeholder="Поиск: видеограф, мобилограф, UX/UI, таргетолог..." class="apple-input pl-10" />
+      </div>
+      <div id="spec-picker-list" class="flex-1 overflow-y-auto space-y-1.5 pr-1"></div>
+      <div class="pt-2 border-t border-[#1877F2]/10 flex items-center justify-between gap-2 shrink-0">
+        <span id="spec-selected-count" class="text-[12px] font-semibold text-[#1877F2]">Выбрано: 0</span>
+        <button type="button" onclick="closeModal('spec-picker-modal')" class="px-6 py-2.5 rounded-full btn-apple text-[13px] font-semibold">Готово</button>
+      </div>
     </div>
   </div>
 
@@ -1990,13 +2001,13 @@
   <!-- Toast -->
   <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full bg-[#0F172A]/95 backdrop-blur-md text-white text-[13px] font-medium shadow-xl max-w-[90vw] text-center"></div>
 
-  <!-- Classic Modular Scripts (Zero ES-Module CORS issues on file:// & GitHub Pages!) -->
-  <script src="js/config.js"></script>
-  <script src="js/state.js"></script>
-  <script src="js/visuals.js"></script>
-  <script src="js/i18n.js"></script>
-  <script src="js/documents.js"></script>
-  <script src="js/app.js"></script>
-  <script src="js/backend.js"></script>
+  <!-- Classic Modular Scripts (Cache-busted for instant Telegram Mini App updates!) -->
+  <script src="js/config.js?v=20261230b"></script>
+  <script src="js/state.js?v=20261230b"></script>
+  <script src="js/visuals.js?v=20261230b"></script>
+  <script src="js/i18n.js?v=20261230b"></script>
+  <script src="js/documents.js?v=20261230b"></script>
+  <script src="js/app.js?v=20261230b"></script>
+  <script src="js/backend.js?v=20261230b"></script>
 </body>
 </html>
