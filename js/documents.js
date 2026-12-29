@@ -172,9 +172,7 @@ window.TAPS_DOCS = (function () {
     const vat = getVatInfo(d);
     const dt = getDateStrings(d);
     const wordsText = state.lang === 'kk' ? kztToWordsKk(d.total) : kztToWordsRu(d.total);
-    const stampHtml = state.stampUrl
-      ? `<img src="${state.stampUrl}" alt="Подпись/печать" style="height:48px; max-width:130px; object-fit:contain; vertical-align:middle; margin:-18px 8px -12px 8px;" />`
-      : '';
+    const stampHtml = '';
 
     const rowsHtml = rows.map(r => `
       <tr>

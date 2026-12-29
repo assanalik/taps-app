@@ -510,6 +510,7 @@
       dashboard: 'nav_dashboard',
       deals: 'nav_deals',
       docs: 'nav_docs',
+      requisites: 'prof_req_title',
       portfolio: 'nav_portfolio',
       reviews: 'nav_reviews',
       market: 'nav_market',
@@ -522,12 +523,12 @@
 
   window.switchTab = function (tab) {
     S.activeTab = tab;
-    const tabs = ['dashboard', 'deals', 'docs', 'portfolio', 'reviews', 'market', 'ads', 'profile', 'legal'];
+    const tabs = ['dashboard', 'deals', 'docs', 'requisites', 'portfolio', 'reviews', 'market', 'ads', 'profile', 'legal'];
     tabs.forEach(t => {
       const sec = $('tab-' + t);
       if (sec) sec.classList.toggle('hidden', t !== tab);
       const nav = $('dnav-' + t);
-      if (nav && t !== 'profile' && t !== 'legal') {
+      if (nav && t !== 'profile') {
         nav.classList.toggle('nav-active', t === tab);
         nav.classList.toggle('nav-idle', t !== tab);
       }
@@ -535,12 +536,13 @@
     updateCabinetTitle();
     toggleMobileSide(false);
 
+    if (tab === 'dashboard') updateDashboardKpis();
     if (tab === 'deals') renderDeals();
     if (tab === 'docs') { renderDocItemsEditor(); renderDocs(); }
+    if (tab === 'requisites' || tab === 'profile') syncProfileUI();
     if (tab === 'portfolio') renderPortfolio();
     if (tab === 'reviews') renderReviews();
     if (tab === 'market') renderOrders();
-    if (tab === 'profile') syncProfileUI();
     if (tab === 'ads') renderAdsTab();
     window.saveTapsState();
     refreshIcons();
@@ -614,6 +616,12 @@
     if ($('dash-attest-pill')) {
       $('dash-attest-pill').textContent = S.attested ? `Аттестован TAPS • ${S.attestScore}` : 'Аттестация не пройдена';
     }
+    const tenureEl = document.querySelector('[data-i18n="dash_tenure"]');
+    if (tenureEl && S.isRealUser) {
+      const days = S.createdAt ? Math.max(1, Math.ceil((Date.now() - new Date(S.createdAt).getTime()) / 86400000)) : 1;
+      const binNote = S.supBin && S.supBin.length === 12 ? 'БИН/ИИН указан' : 'Заполните реквизиты в настройках';
+      tenureEl.textContent = `${days} дн. в taps • ${binNote}`;
+    }
 
     const pm = PLAN_META[S.plan] || PLAN_META.pro;
     if ($('side-plan-badge')) $('side-plan-badge').textContent = pm.name;
@@ -624,9 +632,17 @@
         : `Использовано в этом месяце: документов ${S.usage.docsExported}/${pm.docs}, откликов ${S.usage.applicationsSent}/${pm.apps}, публикаций заказчика ${S.usage.clientPostsMade}/${pm.clientPosts}.`;
     }
 
-    const setVal = (id, v) => { if ($(id)) $(id).value = v || ''; };
-    setVal('p-name', S.displayName);
-    setVal('p-spec', S.spec);
+    const setVal = (id, v) => { if ($(id)) $(id).value = v !== undefined && v !== null ? v : ''; };
+    const nameParts = String(S.displayName || '').trim().split(/\s+/);
+    setVal('p-first-name', S.firstName || nameParts[0] || '');
+    setVal('p-last-name', S.lastName || nameParts.slice(1).join(' ') || '');
+    setVal('p-age', S.age || '');
+    setVal('p-experience', S.experienceYears !== undefined && S.experienceYears !== null ? S.experienceYears : '');
+    setVal('p-spec-only', S.specOnly || String(S.spec || '').split('•')[0].trim());
+    setVal('p-city', S.city || (String(S.spec || '').split('•')[1] || '').trim());
+    setVal('p-bio', S.bio || '');
+    setVal('p-tg-url', S.telegramUrl || '');
+    setVal('p-ig-url', S.instagramUrl || '');
     setVal('p-slug', S.slug);
     setVal('p-sup-name', S.supName);
     setVal('p-sup-addr', S.supAddr);
@@ -636,13 +652,9 @@
     setVal('p-sup-bank', S.supBank);
     setVal('p-sup-bik', S.supBik);
     setVal('p-sup-signer', S.supSigner);
-
-    const sp = $('stamp-preview');
-    if (sp) {
-      sp.innerHTML = S.stampUrl
-        ? `<img src="${S.stampUrl}" alt="stamp" class="h-10 object-contain" />`
-        : 'Не загружено';
-    }
+    setVal('p-tax-regime', S.taxRegime || 'simplified_3');
+    setVal('p-entity-type', S.entityType || 'ip');
+    setVal('p-default-vat', S.vatMode || 'none');
 
     const la = $('linked-auth-list');
     if (la) {
@@ -691,45 +703,41 @@
     showToast('Фотография удалена');
   };
 
-  window.handleStampUpload = function (input) {
-    const file = input.files && input.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = function (e) {
-      S.stampUrl = e.target.result;
-      window.saveTapsState();
-      syncProfileUI();
-      renderDocs();
-      showToast('Факсимиле подписи/печати добавлено в Счёт 1С');
-    };
-    reader.readAsDataURL(file);
-  };
-
-  window.removeStamp = function () {
-    S.stampUrl = '';
-    window.saveTapsState();
-    syncProfileUI();
-    renderDocs();
-    showToast('Факсимиле очищено');
-  };
-
   window.saveProfile = function () {
-    S.displayName = $('p-name')?.value?.trim() || S.displayName;
-    S.spec = $('p-spec')?.value?.trim() || S.spec;
-    S.slug = ($('p-slug')?.value?.trim() || 'arman').replace(/[^a-zA-Z0-9_-]/g, '') || 'arman';
-    S.supName = $('p-sup-name')?.value?.trim() || S.supName;
-    S.supAddr = $('p-sup-addr')?.value?.trim() || S.supAddr;
-    S.supBin = $('p-sup-bin')?.value?.trim() || S.supBin;
-    S.supKbe = $('p-sup-kbe')?.value?.trim() || S.supKbe;
-    S.supIban = $('p-sup-iban')?.value?.trim() || S.supIban;
-    S.supBank = $('p-sup-bank')?.value?.trim() || S.supBank;
-    S.supBik = $('p-sup-bik')?.value?.trim() || S.supBik;
-    S.supSigner = $('p-sup-signer')?.value?.trim() || S.supSigner;
+    const fn = $('p-first-name')?.value?.trim() || '';
+    const ln = $('p-last-name')?.value?.trim() || '';
+    S.firstName = fn;
+    S.lastName = ln;
+    if (fn || ln) S.displayName = [fn, ln].filter(Boolean).join(' ');
+    S.age = $('p-age')?.value ? Number($('p-age').value) : null;
+    S.experienceYears = $('p-experience')?.value !== '' ? Number($('p-experience').value) : null;
+    S.specOnly = $('p-spec-only')?.value?.trim() || '';
+    S.city = $('p-city')?.value?.trim() || '';
+    S.spec = [S.specOnly, S.city].filter(Boolean).join(' • ');
+    S.bio = $('p-bio')?.value?.trim() || '';
+    S.telegramUrl = $('p-tg-url')?.value?.trim() || '';
+    S.instagramUrl = $('p-ig-url')?.value?.trim() || '';
+    S.slug = ($('p-slug')?.value?.trim() || S.slug || 'arman').replace(/[^a-zA-Z0-9_-]/g, '') || 'arman';
+    S.supName = $('p-sup-name')?.value?.trim() || '';
+    S.supAddr = $('p-sup-addr')?.value?.trim() || '';
+    S.supBin = $('p-sup-bin')?.value?.trim() || '';
+    S.supKbe = $('p-sup-kbe')?.value?.trim() || '17';
+    S.supIban = $('p-sup-iban')?.value?.trim() || '';
+    S.supBank = $('p-sup-bank')?.value?.trim() || '';
+    S.supBik = $('p-sup-bik')?.value?.trim() || '';
+    S.supSigner = $('p-sup-signer')?.value?.trim() || '';
+    S.taxRegime = $('p-tax-regime')?.value || 'simplified_3';
+    S.entityType = $('p-entity-type')?.value || 'ip';
+    if ($('p-default-vat')) {
+      S.vatMode = $('p-default-vat').value || 'none';
+      if ($('f-vat-mode')) $('f-vat-mode').value = S.vatMode;
+    }
     window.saveTapsState();
     syncProfileUI();
     renderPortfolio();
     renderDocs();
-    showToast('Профиль, QR-ссылка и реквизиты сохранены');
+    renderDeals();
+    showToast('Профиль, соцсети и реквизиты сохранены');
   };
 
   window.resetDemo = function () {
@@ -849,6 +857,8 @@
   window.renderDocs = function () {
     const prev = $('doc-preview');
     if (!prev) return;
+    const reqAlert = $('docs-req-alert');
+    if (reqAlert) reqAlert.classList.toggle('hidden', !!(S.supName && S.supBin));
     const d = collectDocForm();
     if ($('f-doc-date') && !$('f-doc-date').value) $('f-doc-date').value = d.dateIso;
     if ($('f-vat-mode')) $('f-vat-mode').value = d.vatMode;
@@ -965,8 +975,23 @@
   };
 
   /* ------------------------------------------------------------------------
-     CRM DEALS + RETAINERS + 910 PROGRESS BAR + REMINDERS + REQUEST REVIEW
+     CRM DEALS + KANBAN PIPELINE + TAX REGIME CALC + 910 PROGRESS BAR
      ------------------------------------------------------------------------ */
+  const TAX_REGIMES = {
+    simplified_3:    { rate: 0.03, label: 'Упрощёнка 3%' },
+    self_employed_4: { rate: 0.04, label: 'СНР / Самозанятый 4%' },
+    general_ip_10:   { rate: 0.10, label: 'ОУР ИП 10%' },
+    general_too_20:  { rate: 0.20, label: 'ОУР ТОО 20%' }
+  };
+
+  window.setDealViewMode = function (mode) {
+    S.dealViewMode = mode === 'list' ? 'list' : 'board';
+    if ($('dv-board')) $('dv-board').classList.toggle('active', S.dealViewMode === 'board');
+    if ($('dv-list')) $('dv-list').classList.toggle('active', S.dealViewMode === 'list');
+    window.saveTapsState();
+    renderDeals();
+  };
+
   window.setDealFilter = function (f) {
     S.dealFilter = f;
     ['all', 'retainer', 'oneoff', 'due_soon', 'pending', 'paid'].forEach(k => {
@@ -980,6 +1005,7 @@
     const list = $('deals-list');
     if (!list) return;
 
+    const regime = TAX_REGIMES[S.taxRegime] || TAX_REGIMES.simplified_3;
     const retainers = S.deals.filter(d => d.type === 'retainer');
     const mrr = retainers.reduce((s, d) => s + Number(d.amount || 0), 0);
     const totalRev = S.basePriorRevenue + S.deals.reduce((s, d) => s + Number(d.amount || 0), 0);
@@ -991,15 +1017,16 @@
     if ($('crm-rev')) $('crm-rev').textContent = totalRev.toLocaleString('ru-RU') + ' ₸';
     if ($('crm-count')) $('crm-count').textContent = `${totalCount} сделок всего`;
     if ($('crm-pending')) $('crm-pending').textContent = pendingSum.toLocaleString('ru-RU') + ' ₸';
-    if ($('crm-tax')) $('crm-tax').textContent = Math.round(totalRev * 0.03).toLocaleString('ru-RU') + ' ₸';
+    if ($('crm-tax')) $('crm-tax').textContent = Math.round(totalRev * regime.rate).toLocaleString('ru-RU') + ' ₸';
+    const taxTitle = document.querySelector('[data-i18n="deals_k3"]');
+    if (taxTitle) taxTitle.textContent = `Ориентир налога (${regime.label})`;
 
-    // 910 Form Half-Year Limit Orientation (~94.5M KZT)
     const limit910 = 94500000;
     const pct = Math.min(100, (totalRev / limit910) * 100);
     if ($('tax910-pct')) $('tax910-pct').textContent = pct.toFixed(1) + '%';
-    if ($('tax910-bar')) $('tax910-bar').style.width = Math.max(2, pct) + '%';
+    if ($('tax910-bar')) $('tax910-bar').style.width = Math.max(totalRev > 0 ? 2 : 0, pct) + '%';
     if ($('tax910-text')) {
-      $('tax910-text').textContent = `Учтено в CRM: ${totalRev.toLocaleString('ru-RU')} ₸ из ~94 500 000 ₸ • Сроки сдачи ФНО 910: до 15 февраля и до 15 августа.`;
+      $('tax910-text').textContent = `Учтено в CRM: ${totalRev.toLocaleString('ru-RU')} ₸ из ~94 500 000 ₸ • Режим: ${regime.label}`;
     }
 
     const q = ($('deal-search')?.value || '').trim().toLowerCase();
@@ -1012,39 +1039,59 @@
       return !q || `${d.client} ${d.service} ${d.num}`.toLowerCase().includes(q);
     });
 
-    list.innerHTML = filtered.map(d => {
-      const statusLabel = d.status === 'paid' ? 'Оплачено' : (d.status === 'due_soon' ? `Срок через ${d.daysLeft || 2} дн.` : 'Ожидает оплаты');
-      const statusCls = d.status === 'paid' ? 'pill-accent' : 'pill-neutral';
-      const typeLabel = d.type === 'retainer' ? 'Ведение (MRR)' : 'Разовый заказ';
+    const cardHtml = (d, compact) => {
+      const estTax = Math.round(Number(d.amount || 0) * regime.rate);
+      const statusLabel = d.status === 'paid' ? 'Оплачено' : (d.status === 'due_soon' ? `Срок через ${d.daysLeft || 2} дн.` : 'В работе');
+      const statusCls = d.status === 'paid' ? 'pill-emerald' : 'pill-accent';
+      const typeLabel = d.type === 'retainer' ? 'Ведение (MRR)' : 'Разовый';
       return `
-        <div class="apple-card rounded-[22px] p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="glass-card rounded-[20px] p-4 space-y-3 ${compact ? '' : 'flex flex-col lg:flex-row lg:items-center justify-between gap-4'}">
           <div class="space-y-1.5 min-w-0">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="font-bold text-[15px] text-[#1D1D1F]">№ ${esc(d.num)} • ${esc(d.client)}</span>
-              <span class="px-2.5 py-0.5 rounded-full ${statusCls} text-[11px] font-semibold">${statusLabel}</span>
-              <span class="px-2.5 py-0.5 rounded-full pill-neutral text-[11px]">${typeLabel}</span>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="font-bold text-[14px] text-[#0F172A]">№ ${esc(d.num)} • ${esc(d.client)}</span>
+              <span class="px-2 py-0.5 rounded-full ${statusCls} text-[10.5px] font-semibold">${statusLabel}</span>
+              <span class="px-2 py-0.5 rounded-full pill-neutral text-[10.5px]">${typeLabel}</span>
             </div>
-            <div class="text-[13px] text-[#424245]">${esc(d.service)}</div>
-            <div class="text-[11.5px] text-[#86868B] flex flex-wrap gap-3">
-              <span>Дата: ${esc(d.date)}</span>
-              ${d.nextPayDate && d.nextPayDate !== '—' ? `<span>След. оплата: <strong class="text-[#1D1D1F]">${esc(d.nextPayDate)}</strong></span>` : ''}
-              <span>Правки: ${esc(d.revisions || 'по стандарту')}</span>
+            <div class="text-[12.5px] text-[#334155]">${esc(d.service)}</div>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-[#64748B]">
+              <span class="font-bold text-[15px] text-[#0F172A] tabular-nums">${Number(d.amount || 0).toLocaleString('ru-RU')} ₸</span>
+              <span class="text-[#1877F2] font-medium tabular-nums">Налог ~${estTax.toLocaleString('ru-RU')} ₸</span>
             </div>
           </div>
-
-          <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <div class="text-[18px] font-bold text-[#1D1D1F] tabular-nums mr-2">${Number(d.amount || 0).toLocaleString('ru-RU')} ₸</div>
+          <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#1877F2]/10 ${compact ? '' : 'lg:border-t-0 lg:pt-0 shrink-0'}">
             ${d.status !== 'paid' ? `
-              <button type="button" onclick="sendPaymentReminder('${d.id}','Telegram')" class="px-3 py-1.5 rounded-full btn-ghost text-[11.5px] font-medium">Напомнить в TG</button>
-              <button type="button" onclick="sendPaymentReminder('${d.id}','Email')" class="px-3 py-1.5 rounded-full btn-ghost text-[11.5px] font-medium">Email</button>
-              <button type="button" onclick="markDealPaid('${d.id}')" class="px-3 py-1.5 rounded-full btn-apple text-[11.5px] font-medium">Отметить оплату</button>
+              <button type="button" onclick="markDealPaid('${d.id}')" class="px-3 py-1.5 rounded-full btn-apple text-[11px] font-semibold">Оплачено ✓</button>
+              <button type="button" onclick="sendPaymentReminder('${d.id}','Telegram')" class="px-2.5 py-1.5 rounded-full btn-ghost text-[11px] font-medium">TG</button>
             ` : `
-              <button type="button" onclick="openReviewForDeal('${d.id}')" class="px-3 py-1.5 rounded-full btn-ghost text-[11.5px] font-medium">Запросить отзыв</button>
+              <button type="button" onclick="openReviewForDeal('${d.id}')" class="px-3 py-1.5 rounded-full btn-ghost text-[11px] font-medium">Запросить отзыв</button>
             `}
-            <button type="button" onclick="openDealInDocs('${d.id}')" class="px-3 py-1.5 rounded-full btn-subtle text-[11.5px] font-medium">Счёт 1С</button>
+            <button type="button" onclick="openDealInDocs('${d.id}')" class="px-2.5 py-1.5 rounded-full btn-subtle text-[11px] font-semibold">Счёт 1С</button>
           </div>
         </div>`;
-    }).join('') || `<div class="apple-card rounded-[22px] p-8 text-center text-[13px] text-[#6E6E73]">Сделок по выбранному фильтру пока нет.</div>`;
+    };
+
+    if (!filtered.length) {
+      list.innerHTML = `<div class="glass-card rounded-[22px] p-8 text-center text-[13px] text-[#475569]">Сделок пока нет — нажмите «+ Добавить клиента / сделку» или сохраните из Счёта 1С.</div>`;
+      return;
+    }
+
+    if ((S.dealViewMode || 'board') === 'board') {
+      const cols = [
+        { key: 'pending', title: 'В работе / Ожидает', items: filtered.filter(d => d.status === 'pending') },
+        { key: 'due_soon', title: 'Скоро оплата', items: filtered.filter(d => d.status === 'due_soon') },
+        { key: 'paid', title: 'Оплачено / Закрыто', items: filtered.filter(d => d.status === 'paid') }
+      ];
+      list.innerHTML = `<div class="grid lg:grid-cols-3 gap-4 items-start">${cols.map(col => `
+        <div class="rounded-[24px] bg-white/60 border border-[#1877F2]/10 p-3.5 space-y-3">
+          <div class="flex items-center justify-between px-1">
+            <span class="font-bold text-[13px] text-[#0F172A]">${col.title}</span>
+            <span class="px-2 py-0.5 rounded-full pill-neutral text-[11px] font-semibold tabular-nums">${col.items.length}</span>
+          </div>
+          <div class="space-y-2.5">${col.items.map(d => cardHtml(d, true)).join('') || '<div class="p-4 text-center text-[11.5px] text-[#64748B]">Пусто</div>'}</div>
+        </div>`).join('')}</div>`;
+    } else {
+      list.innerHTML = filtered.map(d => cardHtml(d, false)).join('');
+    }
   };
 
   window.sendPaymentReminder = function (id, channel) {
@@ -1202,9 +1249,26 @@
     if ($('pub-name')) $('pub-name').textContent = S.displayName;
     if ($('pub-spec')) $('pub-spec').textContent = S.spec;
     if ($('pub-attest')) $('pub-attest').textContent = S.attested ? `Аттестован TAPS • ${S.attestScore}` : 'Участник taps';
-    if ($('pub-stats')) $('pub-stats').textContent = `${st.avg} ★ • ${st.total} отзывов (${st.pos} 4★+ / ${st.neg} негативных) • 312 дней в taps`;
+    const days = S.isRealUser && S.createdAt ? Math.max(1, Math.ceil((Date.now() - new Date(S.createdAt).getTime()) / 86400000)) : 312;
+    if ($('pub-stats')) {
+      $('pub-stats').textContent = st.total === 0
+        ? `Новый профиль • 0 отзывов • ${days} дн. в taps`
+        : `${st.avg} ★ • ${st.total} отзывов (${st.pos} 4★+ / ${st.neg} негативных) • ${days} дн. в taps`;
+    }
     if ($('pub-url')) $('pub-url').textContent = url;
     if ($('pub-qr-box')) $('pub-qr-box').innerHTML = V.buildQrSvg(url);
+    if ($('pub-socials')) {
+      const links = [];
+      if (S.telegramUrl) {
+        const tgHref = S.telegramUrl.startsWith('http') ? S.telegramUrl : 'https://t.me/' + S.telegramUrl.replace(/^@/, '');
+        links.push(`<a href="${esc(tgHref)}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-full btn-apple text-[12px] font-semibold">Написать в Telegram ↗</a>`);
+      }
+      if (S.instagramUrl) {
+        const igHref = S.instagramUrl.startsWith('http') ? S.instagramUrl : 'https://instagram.com/' + S.instagramUrl.replace(/^@/, '');
+        links.push(`<a href="${esc(igHref)}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-full btn-ghost text-[12px] font-semibold">Instagram ↗</a>`);
+      }
+      $('pub-socials').innerHTML = links.join('');
+    }
     if ($('pub-cases')) {
       $('pub-cases').innerHTML = S.cases.slice(0, 4).map(c => `
         <div class="p-4 rounded-2xl bg-[#F5F5F7] space-y-1">
@@ -1226,7 +1290,7 @@
     const pos = S.posBase + addedPos;
     const neg = S.negBase + addedNeg;
     const total = pos + neg;
-    const avg = ((pos * 4.92 + neg * 2.1) / Math.max(1, total)).toFixed(1);
+    const avg = total === 0 ? '—' : ((pos * 4.92 + neg * 2.1) / total).toFixed(1);
     return { pos, neg, total, avg };
   }
 
@@ -1241,13 +1305,20 @@
 
   function renderReviews() {
     const st = getReviewStats();
+    const days = S.isRealUser && S.createdAt ? Math.max(1, Math.ceil((Date.now() - new Date(S.createdAt).getTime()) / 86400000)) : 312;
     if ($('rev-avg')) $('rev-avg').textContent = st.avg;
-    if ($('rev-summary')) $('rev-summary').textContent = `312 дней в taps • ${st.total} отзывов (${st.pos} оценок 4★+ / ${st.neg} негативных)`;
+    if ($('rev-summary')) {
+      $('rev-summary').textContent = st.total === 0
+        ? `${days} дн. в taps • Отзывов пока нет`
+        : `${days} дн. в taps • ${st.total} отзывов (${st.pos} оценок 4★+ / ${st.neg} негативных)`;
+    }
 
     if ($('rev-bars')) {
-      const dist = [
-        { s: 5, pct: 81 }, { s: 4, pct: 13 }, { s: 3, pct: 3 }, { s: 2, pct: 2 }, { s: 1, pct: 1 }
-      ];
+      const dist = st.total === 0
+        ? [{ s: 5, pct: 0 }, { s: 4, pct: 0 }, { s: 3, pct: 0 }, { s: 2, pct: 0 }, { s: 1, pct: 0 }]
+        : (S.isRealUser
+          ? [5, 4, 3, 2, 1].map(s => ({ s, pct: Math.round((S.reviews.filter(r => r.isNew && r.stars === s).length / st.total) * 100) }))
+          : [{ s: 5, pct: 81 }, { s: 4, pct: 13 }, { s: 3, pct: 3 }, { s: 2, pct: 2 }, { s: 1, pct: 1 }]);
       $('rev-bars').innerHTML = dist.map(row => `
         <div class="flex items-center gap-3 text-[12px]">
           <span class="w-8 font-semibold text-[#1D1D1F] tabular-nums">${row.s} ★</span>
@@ -1265,7 +1336,7 @@
       return true;
     });
 
-    list.innerHTML = filtered.map(r => `
+    list.innerHTML = filtered.length ? filtered.map(r => `
       <article class="apple-card rounded-[22px] p-5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -1286,7 +1357,7 @@
             <input id="reply-in-${r.id}" type="text" placeholder="Написать официальный ответ на отзыв..." class="apple-input apple-input-sm bg-[#F5F5F7]" />
             <button type="button" onclick="replyToReview(${r.id})" class="px-3.5 py-1.5 rounded-full btn-ghost text-[12px] font-medium shrink-0">Ответить</button>
           </div>`}
-      </article>`).join('');
+      </article>`).join('') : `<div class="apple-card rounded-[22px] p-8 text-center text-[13px] text-[#6E6E73]">Отзывов пока нет. После закрытия первой сделки запросите отзыв у клиента в разделе «Мои сделки».</div>`;
     updateDashboardKpis();
   }
 
@@ -1600,14 +1671,14 @@
     const unread = S.notifications.filter(n => n.unread).length;
     if (dot) dot.classList.toggle('hidden', unread === 0);
     if (!list) return;
-    list.innerHTML = S.notifications.map(n => `
+    list.innerHTML = S.notifications.length ? S.notifications.map(n => `
       <div class="p-3 rounded-2xl ${n.unread ? 'bg-[#0071E3]/[0.06]' : 'bg-[#F5F5F7]'} space-y-0.5">
         <div class="flex items-center justify-between gap-2 text-[12px]">
           <span class="font-semibold text-[#1D1D1F]">${esc(n.title)}</span>
           <span class="text-[10.5px] text-[#86868B]">${esc(n.time)}</span>
         </div>
         <div class="text-[11.5px] text-[#6E6E73]">${esc(n.text)}</div>
-      </div>`).join('');
+      </div>`).join('') : `<div class="p-4 text-center text-[12px] text-[#6E6E73]">Новых уведомлений пока нет.</div>`;
   }
 
   window.toggleNotifPanel = function () {
@@ -1642,12 +1713,29 @@
   function updateDashboardKpis() {
     const st = getReviewStats();
     const mrr = S.deals.filter(d => d.type === 'retainer').reduce((s, d) => s + Number(d.amount || 0), 0);
-    if ($('kpi-rating')) $('kpi-rating').textContent = `${st.avg} ★`;
-    if ($('kpi-rating-sub')) $('kpi-rating-sub').textContent = `${st.total} отзывов (${st.pos} 4★+)`;
+    if ($('kpi-rating')) $('kpi-rating').textContent = st.total === 0 ? 'Новый' : `${st.avg} ★`;
+    if ($('kpi-rating-sub')) $('kpi-rating-sub').textContent = st.total === 0 ? '0 отзывов' : `${st.total} отзывов (${st.pos} 4★+)`;
     if ($('kpi-deals')) $('kpi-deals').textContent = `${S.basePriorDealsCount + S.deals.length} сделок`;
     if ($('kpi-deals-sub')) $('kpi-deals-sub').textContent = `MRR: ${mrr.toLocaleString('ru-RU')} ₸ / мес`;
-    if ($('kpi-cases')) $('kpi-cases').textContent = `${S.cases.length} кейса`;
+    if ($('kpi-orders')) $('kpi-orders').textContent = `${S.orders.length} задач`;
+    if ($('kpi-cases')) $('kpi-cases').textContent = `${S.cases.length} кейсов`;
     if ($('kpi-tokens')) $('kpi-tokens').textContent = `${S.adsTokens} ток.`;
+
+    const dashDeals = $('dash-active-deals');
+    if (dashDeals) {
+      const active = S.deals.filter(d => d.status !== 'paid').slice(0, 3);
+      dashDeals.innerHTML = active.length ? active.map(d => `
+        <div class="p-3.5 rounded-2xl bg-[#F4F8FF] border border-[#1877F2]/10 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="font-bold text-[13.5px] text-[#0F172A] truncate">${esc(d.client)}</div>
+            <div class="text-[12px] text-[#475569] truncate">${esc(d.service)}</div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="font-bold text-[14px] text-[#0F172A] tabular-nums">${Number(d.amount || 0).toLocaleString('ru-RU')} ₸</div>
+            <button type="button" onclick="openDealInDocs('${d.id}')" class="text-[11px] font-semibold text-[#1877F2] hover:underline">Счёт 1С</button>
+          </div>
+        </div>`).join('') : `<div class="p-5 rounded-2xl bg-[#F4F8FF] text-center text-[12.5px] text-[#475569]">Активных сделок пока нет — нажмите «+ Новая сделка» или выберите заказ на бирже.</div>`;
+    }
   }
 
   /* ------------------------------------------------------------------------

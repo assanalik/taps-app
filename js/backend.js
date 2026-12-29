@@ -158,7 +158,16 @@
       const realEmail = currentUser.email && !currentUser.email.endsWith('@telegram.taps.asia');
 
       S.displayName = p.display_name || S.displayName;
-      S.spec = p.spec || '';
+      S.firstName = p.first_name || String(S.displayName || '').split(/\s+/)[0] || '';
+      S.lastName = p.last_name || String(S.displayName || '').split(/\s+/).slice(1).join(' ') || '';
+      S.age = p.age || null;
+      S.city = p.city || '';
+      S.experienceYears = p.experience_years !== undefined ? p.experience_years : null;
+      S.bio = p.bio || '';
+      S.telegramUrl = p.telegram_url || (p.telegram_username ? 'https://t.me/' + p.telegram_username : '');
+      S.instagramUrl = p.instagram_url || '';
+      S.specOnly = String(p.spec || '').split('•')[0].trim();
+      S.spec = p.spec || [S.specOnly, S.city].filter(Boolean).join(' • ');
       S.slug = p.slug || S.slug;
       S.role = p.role || S.role;
       S.plan = p.plan || 'free';
@@ -178,11 +187,15 @@
       S.supBik = r.sup_bik || '';
       S.supSigner = r.sup_signer || '';
 
-      // Real account = real numbers only (no demo baselines)
+      // Real account = 100% real data only (ZERO mock baselines, notifications, orders, or tokens!)
+      S.isRealUser = true;
+      S.createdAt = p.created_at || new Date().toISOString();
       S.basePriorDealsCount = 0;
       S.basePriorRevenue = 0;
       S.posBase = 0;
       S.negBase = 0;
+      S.adsTokens = 0;
+      S.notifications = [];
 
       S.cases = (cases.data || []).map(c => ({
         id: c.id, dbId: c.id, category: c.category, title: c.title, client: c.client,
@@ -208,7 +221,7 @@
       }));
 
       const appliedIds = new Set((apps.data || []).map(a => a.order_id));
-      const dbOrders = (orders.data || []).map(o => ({
+      S.orders = (orders.data || []).map(o => ({
         id: o.id, dbId: o.id, section: o.section, category: o.category,
         authorRole: o.owner_id === uid ? 'Моя публикация' : 'Заказчик',
         client: o.owner_id === uid ? 'Моя публикация' : 'Участник taps', clientRating: 'Профиль taps',
@@ -216,8 +229,8 @@
         city: o.city, format: o.format, standardName: 'Стандарт taps',
         inScope: o.in_scope, outOfScope: o.out_of_scope, applied: appliedIds.has(o.id)
       }));
-      if (dbOrders.length) S.orders = dbOrders; // keep examples only while the marketplace is empty
 
+      updateAuthButtonsForSignedIn(true);
       window.saveTapsState();
       refresh();
     } catch (e) {
@@ -256,7 +269,23 @@
    'toggleLinkedAuth', 'applyPlan', 'openPublicProfile', 'deleteAccount', 'openAuth']
     .forEach(fn => { orig[fn] = window[fn]; });
 
+  function updateAuthButtonsForSignedIn(signedIn) {
+    const startBtns = document.querySelectorAll('[data-i18n="btn_start"], [data-i18n="hero_cta_auth"]');
+    startBtns.forEach(el => {
+      if (signedIn) el.textContent = 'Перейти в кабинет';
+    });
+    const loginBtns = document.querySelectorAll('[data-i18n="btn_login"]');
+    loginBtns.forEach(el => {
+      if (signedIn) el.textContent = 'Кабинет';
+    });
+  }
+
   window.openAuth = function (mode) {
+    if (currentUser && currentProfile && currentProfile.consent_accepted_at) {
+      window.openCabinet('dashboard');
+      toast('Вы уже вошли в аккаунт taps');
+      return;
+    }
     orig.openAuth(mode);
     if (!inTelegram) mountTelegramWidget();
   };
@@ -354,7 +383,21 @@
     if (!currentUser) return;
     const uid = currentUser.id;
     const [p, r] = await Promise.all([
-      sb.from('profiles').update({ display_name: S.displayName, spec: S.spec, slug: S.slug, role: S.role, lang: S.lang }).eq('id', uid),
+      sb.from('profiles').update({
+        display_name: S.displayName,
+        first_name: S.firstName || '',
+        last_name: S.lastName || '',
+        age: S.age || null,
+        city: S.city || '',
+        experience_years: S.experienceYears !== null && S.experienceYears !== undefined ? S.experienceYears : null,
+        bio: S.bio || '',
+        telegram_url: S.telegramUrl || '',
+        instagram_url: S.instagramUrl || '',
+        spec: S.spec,
+        slug: S.slug,
+        role: S.role,
+        lang: S.lang
+      }).eq('id', uid),
       sb.from('requisites').update({
         sup_name: S.supName, sup_addr: S.supAddr, sup_bin: S.supBin, sup_kbe: S.supKbe,
         sup_iban: S.supIban, sup_bank: S.supBank, sup_bik: S.supBik, sup_signer: S.supSigner,
@@ -541,7 +584,7 @@
      BOOT
      ------------------------------------------------------------------------ */
   sb.auth.onAuthStateChange((event, session) => {
-    if (event === 'SIGNED_OUT') { currentUser = null; currentProfile = null; return; }
+    if (event === 'SIGNED_OUT') { currentUser = null; currentProfile = null; S.isRealUser = false; updateAuthButtonsForSignedIn(false); return; }
     if (session && session.user && (!currentUser || currentUser.id !== session.user.id)) {
       // Defer to avoid running Supabase calls inside the auth callback
       setTimeout(() => onSignedIn(session.user, event === 'SIGNED_IN'), 0);

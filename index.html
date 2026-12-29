@@ -468,12 +468,12 @@
             </blockquote>
 
             <blockquote class="glass-card apple-card-hover rounded-[24px] p-7 flex flex-col justify-between gap-6 reveal reveal-d1">
-              <p class="text-[14.5px] text-[#0F172A] leading-relaxed" data-i18n="q2_text">«Нашли таргетолога и бухгалтера в одном месте с 0% комиссии. Удобно, что сразу видно стаж в днях, кейсы и честную статистику оценок.»</p>
+              <p class="text-[14.5px] text-[#0F172A] leading-relaxed" data-i18n="q2_text">«Подключаю клиентов по стандарту таргета taps: сразу прописано, что бюджет Meta отдельно, а баны площадки вне моей зоны ответственности.»</p>
               <footer class="flex items-center gap-3 pt-4 border-t border-[#1877F2]/10">
                 <span class="w-10 h-10 rounded-full bg-gradient-to-br from-[#06B6D4] to-[#10B981] text-white flex items-center justify-center font-bold text-[12px] shadow-sm">АК</span>
                 <div>
                   <div class="font-semibold text-[13.5px] text-[#0F172A]">Айгерим Касымова</div>
-                  <div class="text-[11.5px] text-[#475569]" data-i18n="q2_role">ТОО «Alma Coffee Lab» • Бизнес</div>
+                  <div class="text-[11.5px] text-[#475569]" data-i18n="q2_role">Таргетолог • Астана</div>
                 </div>
               </footer>
             </blockquote>
@@ -879,8 +879,7 @@
         </div>
 
         <div class="space-y-3">
-          <input id="reg-name" type="text" placeholder="Имя и фамилия" value="Арман Нурланов" class="apple-input" />
-          <input id="reg-bin" type="text" placeholder="БИН / ИИН (необязательно)" value="220140000111" class="apple-input tabular-nums" />
+          <input id="reg-name" type="text" placeholder="Имя и фамилия" value="" class="apple-input" />
         </div>
 
         <label class="flex items-start gap-2.5 text-[12px] text-[#424245] leading-relaxed cursor-pointer">
@@ -909,78 +908,76 @@
     <div id="side-backdrop" onclick="toggleMobileSide(false)" class="hidden fixed inset-0 z-40 bg-black/30 lg:hidden"></div>
 
     <!-- Left Sidebar -->
-    <aside id="cab-sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-[262px] bg-white border-r border-black/[0.08] flex flex-col justify-between p-4 -translate-x-full lg:translate-x-0 transition-transform duration-200 shrink-0">
-      <div class="space-y-5 overflow-y-auto no-scrollbar">
-        <div class="flex items-center justify-between px-2 pt-1">
-          <button type="button" onclick="showView('landing')" class="flex items-center gap-2">
-            <span class="w-8 h-8 rounded-[10px] taps-logo-mark flex items-center justify-center shrink-0">
-              <svg viewBox="0 0 100 100" class="w-5 h-5" fill="none" aria-hidden="true">
-                <path d="M 78.7 46.0 A 29 29 0 1 1 56.0 21.6" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round"/>
-                <circle cx="50" cy="50" r="11" fill="#FFFFFF"/>
-                <circle cx="71.5" cy="28.5" r="5.5" fill="#FFFFFF"/>
-              </svg>
-            </span>
-            <span class="font-bold text-[16px] text-[#0F172A]">taps</span>
+    <aside id="cab-sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-[272px] bg-white/95 backdrop-blur-xl border-r border-[#1877F2]/10 flex flex-col justify-between p-4 -translate-x-full lg:translate-x-0 transition-transform duration-200 shrink-0">
+      <div class="space-y-4 overflow-y-auto no-scrollbar">
+        <!-- TOP: User Personal Profile right at the top of the menu! -->
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="switchTab('profile')" id="dnav-profile" class="flex-1 p-2.5 rounded-2xl bg-[#F4F8FF] hover:bg-[#E7F1FF] border border-[#1877F2]/12 transition flex items-center gap-2.5 text-left min-w-0">
+            <div id="side-avatar" class="w-10 h-10 rounded-full bg-gradient-to-br from-[#2B8BFF] to-[#1877F2] text-white flex items-center justify-center font-bold text-[12px] shrink-0 overflow-hidden shadow-sm">АН</div>
+            <div class="min-w-0 flex-1">
+              <div id="side-name" class="font-bold text-[13px] text-[#0F172A] truncate">Арман Нурланов</div>
+              <div class="flex items-center gap-1.5 mt-0.5">
+                <span id="side-plan-badge" class="px-2 py-0.5 rounded-full pill-accent text-[10px] font-semibold">PRO</span>
+                <span class="text-[11px] text-[#475569] truncate" data-i18n="nav_profile_sub">Профиль и настройки</span>
+              </div>
+            </div>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-[#1877F2] shrink-0"></i>
           </button>
-          <button type="button" onclick="showView('landing')" class="text-[11.5px] font-medium text-[#6E6E73] hover:text-[#1D1D1F] hidden lg:inline" data-i18n="back_to_site">На сайт</button>
-          <button type="button" onclick="toggleMobileSide(false)" class="lg:hidden p-1 text-[#6E6E73]"><i data-lucide="x" class="w-4 h-4"></i></button>
+          <button type="button" onclick="toggleMobileSide(false)" class="lg:hidden p-2 rounded-xl text-[#475569] hover:bg-[#EFF5FF]" aria-label="Закрыть"><i data-lucide="x" class="w-4 h-4"></i></button>
         </div>
 
         <!-- Group 1: Workspace -->
         <div class="space-y-1">
-          <div class="px-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#86868B] mb-1" data-i18n="grp_work">Работа</div>
-          <button type="button" onclick="switchTab('dashboard')" id="dnav-dashboard" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] nav-active"><i data-lucide="layout-grid" class="w-4 h-4"></i><span data-i18n="nav_dashboard">Главная</span></button>
-          <button type="button" onclick="switchTab('deals')" id="dnav-deals" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] nav-idle"><i data-lucide="briefcase" class="w-4 h-4"></i><span data-i18n="nav_deals">Мои сделки</span></button>
-          <button type="button" onclick="switchTab('docs')" id="dnav-docs" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] nav-idle"><i data-lucide="file-spreadsheet" class="w-4 h-4"></i><span data-i18n="nav_docs">Счёт, АВР и ЭСФ</span></button>
-          <button type="button" onclick="openStandardsCatalog()" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] nav-idle"><i data-lucide="book-open" class="w-4 h-4"></i><span data-i18n="nav_standards_cab">Каталог стандартов</span></button>
+          <div class="px-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#64748B] mb-1" data-i18n="grp_work">Работа</div>
+          <button type="button" onclick="switchTab('dashboard')" id="dnav-dashboard" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13.5px] nav-active"><i data-lucide="layout-grid" class="w-4 h-4"></i><span data-i18n="nav_dashboard">Главная</span></button>
+          <button type="button" onclick="switchTab('deals')" id="dnav-deals" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13.5px] nav-idle"><i data-lucide="kanban" class="w-4 h-4"></i><span data-i18n="nav_deals">Мои сделки</span></button>
+          <button type="button" onclick="switchTab('docs')" id="dnav-docs" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13.5px] nav-idle"><i data-lucide="file-spreadsheet" class="w-4 h-4"></i><span data-i18n="nav_docs">Счёт, АВР и ЭСФ</span></button>
+          <button type="button" onclick="switchTab('requisites')" id="dnav-requisites" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13.5px] nav-idle"><i data-lucide="building-2" class="w-4 h-4"></i><span>Реквизиты ИП / ТОО</span></button>
+          <button type="button" onclick="openStandardsCatalog()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13.5px] nav-idle"><i data-lucide="book-open" class="w-4 h-4"></i><span data-i18n="nav_standards_cab">Каталог стандартов</span></button>
         </div>
 
-        <!-- Group 2: Reputation -->
+        <!-- Group 2: Market & Growth -->
         <div class="space-y-1">
-          <div class="px-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#86868B] mb-1" data-i18n="grp_rep">Репутация</div>
-          <button type="button" onclick="switchTab('portfolio')" id="dnav-portfolio" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] nav-idle"><i data-lucide="qr-code" class="w-4 h-4"></i><span data-i18n="nav_portfolio">Портфолио и QR</span></button>
-          <button type="button" onclick="switchTab('reviews')" id="dnav-reviews" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] nav-idle"><i data-lucide="star" class="w-4 h-4"></i><span data-i18n="nav_reviews">Отзывы и рейтинг</span></button>
+          <div class="px-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#64748B] mb-1" data-i18n="grp_growth">Биржа и Рост</div>
+          <button type="button" onclick="switchTab('market')" id="dnav-market" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13.5px] nav-idle"><i data-lucide="compass" class="w-4 h-4"></i><span data-i18n="nav_market">Вакансии и Биржа</span></button>
+          <button type="button" onclick="switchTab('ads')" id="dnav-ads" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13.5px] nav-idle"><i data-lucide="megaphone" class="w-4 h-4"></i><span data-i18n="nav_ads">TAPS Ads</span></button>
         </div>
 
-        <!-- Group 3: Market & Growth -->
+        <!-- Group 3: Reputation & Legal (Prominent full-size Legal Documents!) -->
         <div class="space-y-1">
-          <div class="px-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#86868B] mb-1" data-i18n="grp_growth">Биржа и Рост</div>
-          <button type="button" onclick="switchTab('market')" id="dnav-market" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] nav-idle"><i data-lucide="compass" class="w-4 h-4"></i><span data-i18n="nav_market">Вакансии и Биржа</span></button>
-          <button type="button" onclick="switchTab('ads')" id="dnav-ads" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] nav-idle"><i data-lucide="megaphone" class="w-4 h-4"></i><span data-i18n="nav_ads">TAPS Ads</span></button>
+          <div class="px-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#64748B] mb-1" data-i18n="grp_rep">Репутация и Право</div>
+          <button type="button" onclick="switchTab('portfolio')" id="dnav-portfolio" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13.5px] nav-idle"><i data-lucide="qr-code" class="w-4 h-4"></i><span data-i18n="nav_portfolio">Портфолио и QR</span></button>
+          <button type="button" onclick="switchTab('reviews')" id="dnav-reviews" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13.5px] nav-idle"><i data-lucide="star" class="w-4 h-4"></i><span data-i18n="nav_reviews">Отзывы и рейтинг</span></button>
+          <button type="button" onclick="switchTab('legal')" id="dnav-legal" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13.5px] nav-idle"><i data-lucide="scale" class="w-4 h-4"></i><span data-i18n="nav_legal_short">Правовые документы</span></button>
         </div>
       </div>
 
-      <!-- Bottom User Profile Block (Profile & Settings directly with User Name!) -->
-      <div class="pt-3 border-t border-black/[0.07] space-y-2">
-        <button type="button" onclick="switchTab('profile')" id="dnav-profile" class="w-full p-2.5 rounded-2xl hover:bg-[#F5F5F7] transition flex items-center gap-3 text-left">
-          <div id="side-avatar" class="w-10 h-10 rounded-full bg-[#1D1D1F] text-white flex items-center justify-center font-bold text-[12px] shrink-0 overflow-hidden">АН</div>
-          <div class="min-w-0 flex-1">
-            <div id="side-name" class="font-semibold text-[13px] text-[#1D1D1F] truncate">Арман Нурланов</div>
-            <div class="flex items-center gap-1.5 mt-0.5">
-              <span id="side-plan-badge" class="px-2 py-0.5 rounded-full pill-accent text-[10px] font-semibold">PRO</span>
-              <span class="text-[11px] text-[#6E6E73] truncate" data-i18n="nav_profile_sub">Профиль и настройки</span>
-            </div>
-          </div>
-          <i data-lucide="settings" class="w-4 h-4 text-[#86868B] shrink-0"></i>
+      <!-- Bottom: Brand + Return to Landing -->
+      <div class="pt-3 border-t border-[#1877F2]/10 flex items-center justify-between gap-2 px-1">
+        <button type="button" onclick="showView('landing')" class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-[9px] taps-logo-mark flex items-center justify-center shrink-0">
+            <svg viewBox="0 0 100 100" class="w-4 h-4" fill="none" aria-hidden="true">
+              <path d="M 78.7 46.0 A 29 29 0 1 1 56.0 21.6" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round"/>
+              <circle cx="50" cy="50" r="11" fill="#FFFFFF"/>
+              <circle cx="71.5" cy="28.5" r="5.5" fill="#FFFFFF"/>
+            </svg>
+          </span>
+          <span class="font-bold text-[15px] text-[#0F172A]">taps</span>
         </button>
-
-        <button type="button" onclick="switchTab('legal')" id="dnav-legal" class="w-full flex items-center gap-2 px-3 py-1.5 rounded-xl text-[12px] text-[#6E6E73] hover:text-[#1D1D1F] hover:bg-[#F5F5F7] transition">
-          <i data-lucide="scale" class="w-3.5 h-3.5"></i>
-          <span data-i18n="nav_legal_short">Правовые документы</span>
-        </button>
+        <button type="button" onclick="showView('landing')" class="px-3 py-1.5 rounded-full btn-subtle text-[11.5px] font-semibold" data-i18n="back_to_site">На сайт</button>
       </div>
     </aside>
 
     <!-- Main Content Area -->
     <div class="flex-1 min-w-0 flex flex-col">
-      <!-- Top Bar -->
-      <header class="sticky top-0 z-30 glass-bar border-b border-black/[0.07] h-16 px-5 sm:px-8 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
-          <button type="button" onclick="toggleMobileSide(true)" class="lg:hidden p-2 -ml-2 rounded-xl hover:bg-black/[0.05]"><i data-lucide="menu" class="w-5 h-5"></i></button>
-          <h1 id="cab-title" class="font-bold text-[16px] text-[#1D1D1F] truncate" data-i18n="nav_dashboard">Главная</h1>
+      <!-- Top Bar (Language switcher ALWAYS visible on mobile & desktop!) -->
+      <header class="sticky top-0 z-30 glass-bar border-b border-[#1877F2]/10 h-16 px-4 sm:px-8 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button type="button" onclick="toggleMobileSide(true)" class="lg:hidden p-2 -ml-1 rounded-xl hover:bg-[#EFF5FF]"><i data-lucide="menu" class="w-5 h-5 text-[#0F172A]"></i></button>
+          <h1 id="cab-title" class="font-bold text-[15.5px] sm:text-[16px] text-[#0F172A] truncate" data-i18n="nav_dashboard">Главная</h1>
         </div>
 
-        <div class="flex items-center gap-2 sm:gap-2.5">
+        <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           <!-- Role Switcher -->
           <div class="seg-track hidden md:inline-flex">
             <button type="button" onclick="setRole('freelancer')" id="role-freelancer" class="seg-btn active" data-i18n="role_freelancer">Фрилансер</button>
@@ -988,95 +985,103 @@
             <button type="button" onclick="setRole('client')" id="role-client" class="seg-btn" data-i18n="role_client">Заказчик</button>
           </div>
 
-          <div class="lang-pill hidden sm:inline-flex">
+          <!-- Always-visible KZ | RU | EN Switcher inside Cabinet -->
+          <div class="lang-pill inline-flex">
             <button type="button" onclick="setLang('kk')" data-lang-btn="kk" class="lang-btn">KZ</button>
             <button type="button" onclick="setLang('ru')" data-lang-btn="ru" class="lang-btn active">RU</button>
             <button type="button" onclick="setLang('en')" data-lang-btn="en" class="lang-btn">EN</button>
           </div>
 
-          <button type="button" onclick="openAiModal()" class="px-3.5 py-1.5 rounded-full btn-ghost text-[12px] font-medium inline-flex items-center gap-1.5">
-            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#0071E3]"></i>
+          <button type="button" onclick="openAiModal()" class="px-3 py-1.5 rounded-full btn-ghost text-[12px] font-semibold inline-flex items-center gap-1.5">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#1877F2]"></i>
             <span class="hidden sm:inline" data-i18n="btn_ai_brief">AI-бриф</span>
           </button>
 
-          <button type="button" onclick="openPublicProfile()" class="px-3.5 py-1.5 rounded-full btn-apple text-[12px] font-medium hidden sm:inline-flex items-center gap-1.5">
+          <button type="button" onclick="openPublicProfile()" class="px-3.5 py-1.5 rounded-full btn-apple text-[12px] font-semibold hidden sm:inline-flex items-center gap-1.5">
             <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
             <span data-i18n="btn_public_profile">Публичный профиль</span>
           </button>
 
-          <button type="button" onclick="toggleNotifPanel()" id="notif-btn" class="relative w-9 h-9 rounded-full bg-[#F5F5F7] hover:bg-[#EAEAEF] flex items-center justify-center transition" aria-label="Уведомления">
-            <i data-lucide="bell" class="w-4 h-4 text-[#1D1D1F]"></i>
-            <span id="notif-dot" class="w-2 h-2 rounded-full bg-[#0071E3] absolute top-2 right-2"></span>
+          <button type="button" onclick="toggleNotifPanel()" id="notif-btn" class="relative w-9 h-9 rounded-full bg-[#EFF5FF] hover:bg-[#E3EEFF] flex items-center justify-center transition" aria-label="Уведомления">
+            <i data-lucide="bell" class="w-4 h-4 text-[#0F172A]"></i>
+            <span id="notif-dot" class="w-2 h-2 rounded-full bg-[#1877F2] absolute top-2 right-2"></span>
           </button>
         </div>
       </header>
 
       <!-- Workspace Body -->
-      <main class="p-5 sm:p-8 max-w-[1140px] w-full mx-auto space-y-6 flex-1">
+      <main class="p-4 sm:p-8 max-w-6xl w-full mx-auto space-y-6 flex-1">
 
-        <!-- TAB: DASHBOARD -->
+        <!-- TAB: DASHBOARD (Focused on Active Deals, Orders & Quick Actions!) -->
         <section id="tab-dashboard" class="space-y-6 fade">
-          <div class="apple-card rounded-[24px] p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="glass-strong rounded-[24px] p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="flex items-center gap-4">
-              <div id="dash-avatar" class="w-14 h-14 rounded-2xl bg-[#1D1D1F] text-white flex items-center justify-center font-bold text-[18px] overflow-hidden shrink-0">АН</div>
+              <div id="dash-avatar" class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#2B8BFF] to-[#1877F2] text-white flex items-center justify-center font-bold text-[18px] overflow-hidden shrink-0 shadow-md">АН</div>
               <div>
                 <div class="flex flex-wrap items-center gap-2">
-                  <h2 id="dash-name" class="text-[20px] font-bold text-[#1D1D1F]">Арман Нурланов</h2>
-                  <span id="dash-attest-pill" class="px-2.5 py-0.5 rounded-full pill-accent text-[11px] font-semibold">Аттестован TAPS • 100/100</span>
+                  <h2 id="dash-name" class="text-[19px] sm:text-[21px] font-bold text-[#0F172A]">Арман Нурланов</h2>
+                  <span id="dash-attest-pill" class="px-2.5 py-0.5 rounded-full pill-emerald text-[11px] font-semibold">Аттестован TAPS</span>
                 </div>
-                <div id="dash-spec" class="text-[13px] text-[#6E6E73] mt-0.5">Видеограф / Моушн-дизайнер • Алматы</div>
-                <div class="text-[12px] text-[#86868B] mt-0.5" data-i18n="dash_tenure">312 дней в taps • ИП/ТОО подтверждено</div>
+                <div id="dash-spec" class="text-[13px] text-[#475569] mt-0.5">Видеограф / Моушн-дизайнер • Алматы</div>
+                <div class="text-[12px] text-[#64748B] mt-0.5" data-i18n="dash_tenure">312 дней в taps • ИП/ТОО подтверждено</div>
               </div>
             </div>
             <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="switchTab('profile')" class="px-4 py-2 rounded-full btn-ghost text-[12.5px] font-medium" data-i18n="dash_btn_settings">Настройки</button>
-              <button type="button" onclick="switchTab('docs')" class="px-4 py-2 rounded-full btn-apple text-[12.5px] font-medium" data-i18n="dash_btn_doc">Счёт / АВР</button>
+              <button type="button" onclick="openNewDealModal()" class="px-4 py-2 rounded-full btn-ghost text-[12.5px] font-semibold">+ Новая сделка</button>
+              <button type="button" onclick="switchTab('docs')" class="px-4 py-2 rounded-full btn-apple text-[12.5px] font-semibold" data-i18n="dash_btn_doc">Счёт / АВР</button>
             </div>
           </div>
 
-          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <button type="button" onclick="switchTab('reviews')" class="apple-card apple-card-hover rounded-[22px] p-5 text-left space-y-2">
-              <div class="text-[12px] text-[#6E6E73]" data-i18n="dash_kpi_rating">Рейтинг и отзывы</div>
-              <div id="kpi-rating" class="text-[26px] font-bold text-[#1D1D1F] tabular-nums">4.8 ★</div>
-              <div id="kpi-rating-sub" class="text-[11.5px] text-[#6E6E73]">85 отзывов (80 4★+)</div>
+          <!-- Work-First KPIs (Deals, Orders, Portfolio, Ads) -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+            <button type="button" onclick="switchTab('deals')" class="glass-card apple-card-hover rounded-[22px] p-5 text-left space-y-1.5">
+              <div class="text-[12px] text-[#475569]" data-i18n="dash_kpi_deals">CRM • Мои сделки</div>
+              <div id="kpi-deals" class="text-[24px] sm:text-[26px] font-bold text-[#0F172A] tabular-nums">0 сделок</div>
+              <div id="kpi-deals-sub" class="text-[11.5px] text-[#1877F2] font-semibold">MRR: 0 ₸ / мес</div>
             </button>
-            <button type="button" onclick="switchTab('deals')" class="apple-card apple-card-hover rounded-[22px] p-5 text-left space-y-2">
-              <div class="text-[12px] text-[#6E6E73]" data-i18n="dash_kpi_deals">CRM • Мои сделки</div>
-              <div id="kpi-deals" class="text-[26px] font-bold text-[#1D1D1F] tabular-nums">9 сделок</div>
-              <div id="kpi-deals-sub" class="text-[11.5px] text-[#0071E3] font-medium">MRR: 600 000 ₸ / мес</div>
+            <button type="button" onclick="switchTab('market')" class="glass-card apple-card-hover rounded-[22px] p-5 text-left space-y-1.5">
+              <div class="text-[12px] text-[#475569]">Биржа и заказы</div>
+              <div id="kpi-orders" class="text-[24px] sm:text-[26px] font-bold text-[#0F172A] tabular-nums">0 задач</div>
+              <div class="text-[11.5px] text-[#10B981] font-semibold">0% комиссии</div>
             </button>
-            <button type="button" onclick="switchTab('portfolio')" class="apple-card apple-card-hover rounded-[22px] p-5 text-left space-y-2">
-              <div class="text-[12px] text-[#6E6E73]" data-i18n="dash_kpi_portfolio">Портфолио и QR</div>
-              <div id="kpi-cases" class="text-[26px] font-bold text-[#1D1D1F] tabular-nums">3 кейса</div>
-              <div class="text-[11.5px] text-[#6E6E73]">Сканируемый QR готов</div>
+            <button type="button" onclick="switchTab('portfolio')" class="glass-card apple-card-hover rounded-[22px] p-5 text-left space-y-1.5">
+              <div class="text-[12px] text-[#475569]" data-i18n="dash_kpi_portfolio">Портфолио и QR</div>
+              <div id="kpi-cases" class="text-[24px] sm:text-[26px] font-bold text-[#0F172A] tabular-nums">0 кейсов</div>
+              <div class="text-[11.5px] text-[#475569]">Сканируемый QR готов</div>
             </button>
-            <button type="button" onclick="switchTab('ads')" class="apple-card apple-card-hover rounded-[22px] p-5 text-left space-y-2">
-              <div class="text-[12px] text-[#6E6E73]" data-i18n="dash_kpi_ads">TAPS Ads</div>
-              <div id="kpi-tokens" class="text-[26px] font-bold text-[#1D1D1F] tabular-nums">120 ток.</div>
-              <div class="text-[11.5px] text-[#6E6E73]" data-i18n="dash_kpi_ads_sub">Отдельный рекламный бюджет</div>
+            <button type="button" onclick="switchTab('reviews')" class="glass-card apple-card-hover rounded-[22px] p-5 text-left space-y-1.5">
+              <div class="text-[12px] text-[#475569]" data-i18n="dash_kpi_rating">Рейтинг и отзывы</div>
+              <div id="kpi-rating" class="text-[24px] sm:text-[26px] font-bold text-[#0F172A] tabular-nums">Новый</div>
+              <div id="kpi-rating-sub" class="text-[11.5px] text-[#475569]">0 отзывов</div>
             </button>
           </div>
 
-          <div class="apple-card rounded-[24px] p-6 space-y-4">
-            <div>
-              <h3 class="font-bold text-[16px] text-[#1D1D1F]" data-i18n="dash_quick_title">Быстрый старт по стандарту taps</h3>
-              <p class="text-[13px] text-[#6E6E73]" data-i18n="dash_quick_sub">Выберите действие — стандарты и реквизиты подставятся автоматически.</p>
+          <!-- Active Work Snapshot on Home -->
+          <div class="grid lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-7 glass-card rounded-[24px] p-6 space-y-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="font-bold text-[16px] text-[#0F172A]">Текущие сделки в работе</h3>
+                  <p class="text-[12.5px] text-[#475569]">Контроль сроков оплат и правок</p>
+                </div>
+                <button type="button" onclick="switchTab('deals')" class="text-[12.5px] font-semibold text-[#1877F2] hover:underline">Открыть CRM →</button>
+              </div>
+              <div id="dash-active-deals" class="space-y-2.5"></div>
             </div>
-            <div class="grid md:grid-cols-3 gap-4">
-              <button type="button" onclick="switchTab('market')" class="p-5 rounded-2xl bg-[#F5F5F7] hover:bg-[#EAEAEF] text-left transition space-y-2">
+
+            <div class="lg:col-span-5 glass-card rounded-[24px] p-6 space-y-3.5">
+              <h3 class="font-bold text-[16px] text-[#0F172A]" data-i18n="dash_quick_title">Быстрые действия</h3>
+              <button type="button" onclick="switchTab('market')" class="w-full p-4 rounded-2xl bg-[#F4F8FF] hover:bg-[#E7F1FF] text-left transition flex items-center gap-3">
                 <span class="icon-chip bg-white"><i data-lucide="compass" class="w-4 h-4"></i></span>
-                <div class="font-bold text-[14px] text-[#1D1D1F]" data-i18n="dash_act1_t">Вакансии и Биржа</div>
-                <div class="text-[12px] text-[#6E6E73]" data-i18n="dash_act1_d">Вакансии, разовые заказы, бухгалтер/юрист и со-проекты (0%)</div>
+                <div><div class="font-bold text-[13.5px] text-[#0F172A]" data-i18n="dash_act1_t">Вакансии и Биржа</div><div class="text-[11.5px] text-[#475569]">Найти заказ или разместить задачу (0%)</div></div>
               </button>
-              <button type="button" onclick="switchTab('docs')" class="p-5 rounded-2xl bg-[#F5F5F7] hover:bg-[#EAEAEF] text-left transition space-y-2">
+              <button type="button" onclick="switchTab('docs')" class="w-full p-4 rounded-2xl bg-[#F4F8FF] hover:bg-[#E7F1FF] text-left transition flex items-center gap-3">
                 <span class="icon-chip icon-chip-accent"><i data-lucide="file-spreadsheet" class="w-4 h-4"></i></span>
-                <div class="font-bold text-[14px] text-[#1D1D1F]" data-i18n="dash_act2_t">Счёт 1С / АВР / ЭСФ</div>
-                <div class="text-[12px] text-[#6E6E73]" data-i18n="dash_act2_d">PDF, Excel (.xlsx) и договор с регламентом за 20 сек</div>
+                <div><div class="font-bold text-[13.5px] text-[#0F172A]" data-i18n="dash_act2_t">Счёт 1С / АВР / ЭСФ</div><div class="text-[11.5px] text-[#475569]">PDF и Excel (.xlsx) за 20 секунд</div></div>
               </button>
-              <button type="button" onclick="openAttestModal()" class="p-5 rounded-2xl bg-[#F5F5F7] hover:bg-[#EAEAEF] text-left transition space-y-2">
-                <span class="icon-chip bg-white"><i data-lucide="badge-check" class="w-4 h-4"></i></span>
-                <div class="font-bold text-[14px] text-[#1D1D1F]" data-i18n="dash_act3_t">Аттестация TAPS</div>
-                <div class="text-[12px] text-[#6E6E73]" data-i18n="dash_act3_d">Пройдите тест из 5 вопросов и получите бейдж</div>
+              <button type="button" onclick="switchTab('requisites')" class="w-full p-4 rounded-2xl bg-[#F4F8FF] hover:bg-[#E7F1FF] text-left transition flex items-center gap-3">
+                <span class="icon-chip icon-chip-emerald"><i data-lucide="building-2" class="w-4 h-4"></i></span>
+                <div><div class="font-bold text-[13.5px] text-[#0F172A]">Реквизиты ИП / ТОО</div><div class="text-[11.5px] text-[#475569]">БИН, ИИК и банк для автоподстановки в счета</div></div>
               </button>
             </div>
           </div>
@@ -1135,15 +1140,21 @@
           </div>
 
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <div class="seg-track overflow-x-auto max-w-full no-scrollbar">
-              <button type="button" onclick="setDealFilter('all')" id="df-all" class="seg-btn active" data-i18n="deals_f_all">Все</button>
-              <button type="button" onclick="setDealFilter('retainer')" id="df-retainer" class="seg-btn">Ведение (MRR)</button>
-              <button type="button" onclick="setDealFilter('oneoff')" id="df-oneoff" class="seg-btn">Разовые</button>
-              <button type="button" onclick="setDealFilter('due_soon')" id="df-due_soon" class="seg-btn">Скоро оплата</button>
-              <button type="button" onclick="setDealFilter('pending')" id="df-pending" class="seg-btn" data-i18n="deals_f_pending">Ожидают оплаты</button>
-              <button type="button" onclick="setDealFilter('paid')" id="df-paid" class="seg-btn" data-i18n="deals_f_paid">Оплачено</button>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="seg-track">
+                <button type="button" onclick="setDealViewMode('board')" id="dv-board" class="seg-btn active">Канбан (Этапы)</button>
+                <button type="button" onclick="setDealViewMode('list')" id="dv-list" class="seg-btn">Список</button>
+              </div>
+              <div class="seg-track overflow-x-auto max-w-full no-scrollbar">
+                <button type="button" onclick="setDealFilter('all')" id="df-all" class="seg-btn active" data-i18n="deals_f_all">Все</button>
+                <button type="button" onclick="setDealFilter('retainer')" id="df-retainer" class="seg-btn">Ведение (MRR)</button>
+                <button type="button" onclick="setDealFilter('oneoff')" id="df-oneoff" class="seg-btn">Разовые</button>
+                <button type="button" onclick="setDealFilter('due_soon')" id="df-due_soon" class="seg-btn">Скоро оплата</button>
+                <button type="button" onclick="setDealFilter('pending')" id="df-pending" class="seg-btn" data-i18n="deals_f_pending">Ожидают оплаты</button>
+                <button type="button" onclick="setDealFilter('paid')" id="df-paid" class="seg-btn" data-i18n="deals_f_paid">Оплачено</button>
+              </div>
             </div>
-            <input id="deal-search" type="text" oninput="renderDeals()" placeholder="Поиск по клиенту или услуге..." class="apple-input md:w-64 bg-white" />
+            <input id="deal-search" type="text" oninput="renderDeals()" placeholder="Поиск по клиенту или услуге..." class="apple-input md:w-60 bg-white" />
           </div>
 
           <div id="deals-list" class="space-y-3"></div>
@@ -1225,8 +1236,12 @@
               </div>
             </div>
 
-            <!-- Right Preview -->
-            <div class="lg:col-span-7 space-y-3">
+            <!-- Right Preview (min-w-0 enables smooth horizontal touch scroll on 375px mobile!) -->
+            <div class="lg:col-span-7 min-w-0 space-y-3">
+              <div id="docs-req-alert" class="hidden p-3.5 rounded-2xl bg-[#EFF5FF] border border-[#1877F2]/20 flex flex-wrap items-center justify-between gap-2 text-[12px]">
+                <span class="text-[#0F172A]">Заполните ваши реквизиты ИП / ТОО, чтобы они автоматически подставлялись в Счёт 1С и АВР.</span>
+                <button type="button" onclick="switchTab('requisites')" class="px-3.5 py-1.5 rounded-full btn-apple text-[11.5px] font-semibold shrink-0">Заполнить реквизиты</button>
+              </div>
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="seg-track overflow-x-auto max-w-full no-scrollbar">
                   <button type="button" onclick="setDocMode('invoice')" id="btn-doc-invoice" class="seg-btn active" data-i18n="docs_tab_inv">Счёт 1С (A4)</button>
@@ -1236,7 +1251,7 @@
                 </div>
               </div>
 
-              <div id="doc-preview" class="apple-card rounded-[22px] p-5 sm:p-6 overflow-x-auto bg-white"></div>
+              <div id="doc-preview" class="apple-card rounded-[22px] p-4 sm:p-6 overflow-x-auto bg-white" style="-webkit-overflow-scrolling:touch; touch-action:pan-x pan-y;"></div>
 
               <div class="flex flex-wrap items-center gap-2 text-[12px] text-[#6E6E73] px-1">
                 <span data-i18n="docs_edo_label">Подпись ЭЦП во внешних ЭДО:</span>
@@ -1405,23 +1420,29 @@
           </div>
         </section>
 
-        <!-- TAB: PROFILE & SETTINGS -->
+        <!-- TAB: PROFILE & SETTINGS (Clean Personal Info + Socials, NO Stamp PNG, NO Requisites!) -->
         <section id="tab-profile" class="hidden space-y-6 fade">
-          <div>
-            <h2 class="text-[22px] font-bold text-[#1D1D1F]" data-i18n="prof_title">Профиль и настройки</h2>
-            <p class="text-[13px] text-[#6E6E73]" data-i18n="prof_sub">Тип аккаунта, аттестация, факсимиле, Telegram ⇄ Google и реквизиты.</p>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-[22px] font-bold text-[#0F172A]" data-i18n="prof_title">Личный профиль</h2>
+              <p class="text-[13px] text-[#475569]">Имя, фамилия, возраст, специализация, город, опыт работы и соцсети для клиентов.</p>
+            </div>
+            <button type="button" onclick="switchTab('requisites')" class="px-4 py-2 rounded-full btn-ghost text-[12.5px] font-semibold inline-flex items-center gap-1.5">
+              <i data-lucide="building-2" class="w-4 h-4 text-[#1877F2]"></i>
+              <span>Реквизиты ИП / ТОО →</span>
+            </button>
           </div>
 
           <div class="grid lg:grid-cols-12 gap-5">
             <!-- Left Column -->
             <div class="lg:col-span-5 space-y-5">
               <!-- Avatar -->
-              <div class="apple-card rounded-[24px] p-6 space-y-4">
-                <div class="font-bold text-[14.5px] text-[#1D1D1F]" data-i18n="prof_photo">Фотография профиля</div>
+              <div class="glass-card rounded-[24px] p-6 space-y-4">
+                <div class="font-bold text-[14.5px] text-[#0F172A]" data-i18n="prof_photo">Фотография профиля</div>
                 <div class="flex items-center gap-4">
-                  <div id="prof-avatar" class="w-16 h-16 rounded-2xl bg-[#1D1D1F] text-white flex items-center justify-center font-bold text-[20px] overflow-hidden shrink-0">АН</div>
+                  <div id="prof-avatar" class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#2B8BFF] to-[#1877F2] text-white flex items-center justify-center font-bold text-[20px] overflow-hidden shrink-0">АН</div>
                   <div class="flex flex-wrap gap-2">
-                    <label class="px-4 py-2 rounded-full btn-apple text-[12px] font-medium cursor-pointer">
+                    <label class="px-4 py-2 rounded-full btn-apple text-[12px] font-semibold cursor-pointer">
                       <span data-i18n="prof_upload">Загрузить фото</span>
                       <input type="file" accept="image/*" onchange="handleAvatarUpload(this)" class="hidden" />
                     </label>
@@ -1430,72 +1451,110 @@
                 </div>
               </div>
 
-              <!-- Optional PNG Stamp / Signature Facsimile -->
-              <div class="apple-card rounded-[24px] p-6 space-y-3">
-                <div class="font-bold text-[14.5px] text-[#1D1D1F]">Факсимиле подписи / печати (PNG для Счёта 1С)</div>
-                <p class="text-[12px] text-[#6E6E73]">Необязательно. Хранится локально в браузере и подставляется в строку «Исполнитель» при печати Счёта 1С.</p>
-                <div class="flex items-center gap-3">
-                  <div id="stamp-preview" class="h-12 w-28 rounded-xl bg-[#F5F5F7] border border-black/[0.07] flex items-center justify-center text-[11px] text-[#86868B] overflow-hidden">Не загружено</div>
-                  <label class="px-3.5 py-1.5 rounded-full btn-ghost text-[12px] font-medium cursor-pointer">
-                    <span>Загрузить PNG</span>
-                    <input type="file" accept="image/png,image/webp,image/jpeg" onchange="handleStampUpload(this)" class="hidden" />
-                  </label>
-                  <button type="button" onclick="removeStamp()" class="text-[12px] text-[#6E6E73] hover:text-[#1D1D1F]">Очистить</button>
-                </div>
-              </div>
-
               <!-- Current Plan & Upgrade Picker -->
-              <div class="apple-card rounded-[24px] p-6 space-y-3">
+              <div class="glass-card rounded-[24px] p-6 space-y-3">
                 <div class="flex items-center justify-between">
                   <div>
-                    <div class="text-[12px] text-[#6E6E73]">Текущая подписка</div>
-                    <div id="prof-plan-label" class="font-bold text-[18px] text-[#1D1D1F]">PRO • 12 900 ₸ / мес</div>
+                    <div class="text-[12px] text-[#475569]">Текущая подписка</div>
+                    <div id="prof-plan-label" class="font-bold text-[18px] text-[#0F172A]">Free • 0 ₸ / мес</div>
                   </div>
-                  <button type="button" onclick="openPlanModal()" class="px-4 py-2 rounded-full btn-apple text-[12px] font-medium">Сменить тариф</button>
+                  <button type="button" onclick="openPlanModal()" class="px-4 py-2 rounded-full btn-apple text-[12px] font-semibold">Сменить тариф</button>
                 </div>
-                <div id="prof-usage-summary" class="text-[12px] text-[#6E6E73]">Безлимит документов, откликов и аттестации.</div>
+                <div id="prof-usage-summary" class="text-[12px] text-[#475569]">Безлимит документов, откликов и аттестации.</div>
               </div>
 
               <!-- Linked Auth Methods -->
-              <div class="apple-card rounded-[24px] p-6 space-y-3">
+              <div class="glass-card rounded-[24px] p-6 space-y-3">
                 <div>
-                  <div class="font-bold text-[14.5px] text-[#1D1D1F]" data-i18n="prof_linked_title">Связанные способы входа</div>
-                  <div class="text-[12px] text-[#6E6E73]" data-i18n="prof_linked_sub">Единый аккаунт для Web и Telegram Mini App</div>
+                  <div class="font-bold text-[14.5px] text-[#0F172A]" data-i18n="prof_linked_title">Связанные способы входа</div>
+                  <div class="text-[12px] text-[#475569]" data-i18n="prof_linked_sub">Единый аккаунт для Web и Telegram Mini App</div>
                 </div>
                 <div id="linked-auth-list" class="space-y-2"></div>
               </div>
             </div>
 
-            <!-- Right Column: Basic Info + Requisites -->
-            <div class="lg:col-span-7 apple-card rounded-[24px] p-6 space-y-5">
+            <!-- Right Column: Separate Personal Fields + Social Links -->
+            <div class="lg:col-span-7 glass-card rounded-[24px] p-6 space-y-5">
               <div class="grid sm:grid-cols-2 gap-3.5">
-                <div><label class="text-[12px] text-[#6E6E73] block mb-1" data-i18n="prof_lbl_name">Имя и фамилия</label><input id="p-name" type="text" class="apple-input" /></div>
-                <div><label class="text-[12px] text-[#6E6E73] block mb-1" data-i18n="prof_lbl_spec">Специализация и город</label><input id="p-spec" type="text" class="apple-input" /></div>
-                <div class="sm:col-span-2"><label class="text-[12px] text-[#6E6E73] block mb-1" data-i18n="prof_lbl_slug">Адрес публичного портфолио</label><input id="p-slug" type="text" class="apple-input" /></div>
+                <div><label class="text-[12px] text-[#475569] font-medium block mb-1">Имя</label><input id="p-first-name" type="text" placeholder="Асанали" class="apple-input" /></div>
+                <div><label class="text-[12px] text-[#475569] font-medium block mb-1">Фамилия</label><input id="p-last-name" type="text" placeholder="Кусайынов" class="apple-input" /></div>
+                <div><label class="text-[12px] text-[#475569] font-medium block mb-1">Возраст</label><input id="p-age" type="number" min="14" max="100" placeholder="26" class="apple-input tabular-nums" /></div>
+                <div><label class="text-[12px] text-[#475569] font-medium block mb-1">Опыт работы (лет)</label><input id="p-experience" type="number" min="0" max="60" placeholder="3" class="apple-input tabular-nums" /></div>
+                <div><label class="text-[12px] text-[#475569] font-medium block mb-1">Специализация</label><input id="p-spec-only" type="text" placeholder="Таргетолог / Видеограф / Дизайнер" class="apple-input" /></div>
+                <div><label class="text-[12px] text-[#475569] font-medium block mb-1">Город</label><input id="p-city" type="text" placeholder="Алматы" class="apple-input" /></div>
+                <div class="sm:col-span-2"><label class="text-[12px] text-[#475569] font-medium block mb-1">О себе и ключевые навыки</label><textarea id="p-bio" rows="2" placeholder="Коротко расскажите о вашем опыте, нишах и формате работы..." class="apple-input"></textarea></div>
               </div>
 
-              <div class="pt-4 border-t border-black/[0.07] space-y-3.5">
-                <div class="font-bold text-[14.5px] text-[#1D1D1F]" data-i18n="prof_req_title">Реквизиты ИП / ТОО (для Счёта 1С, АВР и ЭСФ)</div>
-                <div class="grid sm:grid-cols-2 gap-3">
-                  <div class="sm:col-span-2"><label class="text-[11.5px] text-[#6E6E73] block mb-1" data-i18n="prof_lbl_entity">Полное наименование</label><input id="p-sup-name" type="text" class="apple-input" /></div>
-                  <div class="sm:col-span-2"><label class="text-[11.5px] text-[#6E6E73] block mb-1" data-i18n="prof_lbl_addr">Юридический адрес</label><input id="p-sup-addr" type="text" class="apple-input" /></div>
-                  <div><label class="text-[11.5px] text-[#6E6E73] block mb-1" data-i18n="prof_lbl_bin">БИН / ИИН</label><input id="p-sup-bin" type="text" class="apple-input tabular-nums" /></div>
-                  <div><label class="text-[11.5px] text-[#6E6E73] block mb-1" data-i18n="prof_lbl_kbe">КБе (17 / 19)</label><input id="p-sup-kbe" type="text" class="apple-input tabular-nums" /></div>
-                  <div><label class="text-[11.5px] text-[#6E6E73] block mb-1" data-i18n="prof_lbl_iban">ИИК (IBAN)</label><input id="p-sup-iban" type="text" class="apple-input tabular-nums" /></div>
-                  <div><label class="text-[11.5px] text-[#6E6E73] block mb-1" data-i18n="prof_lbl_bik">БИК</label><input id="p-sup-bik" type="text" class="apple-input tabular-nums" /></div>
-                  <div><label class="text-[11.5px] text-[#6E6E73] block mb-1" data-i18n="prof_lbl_bank">Банк бенефициара</label><input id="p-sup-bank" type="text" class="apple-input" /></div>
-                  <div><label class="text-[11.5px] text-[#6E6E73] block mb-1" data-i18n="prof_lbl_signer">Подписант</label><input id="p-sup-signer" type="text" class="apple-input" /></div>
+              <div class="pt-4 border-t border-[#1877F2]/10 space-y-3.5">
+                <div class="font-bold text-[14.5px] text-[#0F172A]">Контакты для клиентов (отображаются в публичном профиле)</div>
+                <div class="grid sm:grid-cols-2 gap-3.5">
+                  <div><label class="text-[12px] text-[#475569] font-medium block mb-1">Telegram (ссылка или @username)</label><input id="p-tg-url" type="text" placeholder="https://t.me/username" class="apple-input" /></div>
+                  <div><label class="text-[12px] text-[#475569] font-medium block mb-1">Instagram (ссылка или @username)</label><input id="p-ig-url" type="text" placeholder="https://instagram.com/username" class="apple-input" /></div>
+                  <div class="sm:col-span-2"><label class="text-[12px] text-[#475569] font-medium block mb-1" data-i18n="prof_lbl_slug">Адрес публичного портфолио</label><input id="p-slug" type="text" class="apple-input" /></div>
                 </div>
               </div>
 
-              <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-black/[0.07]">
-                <button type="button" onclick="saveProfile()" class="px-6 py-2.5 rounded-full btn-apple text-[13px] font-medium" data-i18n="prof_save">Сохранить изменения</button>
-                <div class="flex gap-2">
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#1877F2]/10">
+                <button type="button" onclick="saveProfile()" class="px-6 py-2.5 rounded-full btn-apple text-[13px] font-semibold" data-i18n="prof_save">Сохранить изменения</button>
+                <div class="flex flex-wrap gap-2">
                   <button type="button" onclick="tapsSignOut()" class="px-4 py-2 rounded-full btn-ghost text-[12px] font-medium">Выйти</button>
                   <button type="button" onclick="resetDemo()" class="px-4 py-2 rounded-full btn-ghost text-[12px] font-medium" data-i18n="prof_reset_demo">Сбросить демо-данные</button>
-                  <button type="button" onclick="deleteAccount()" class="px-4 py-2 rounded-full btn-subtle text-[12px] font-medium text-[#6E6E73]" data-i18n="prof_delete">Удалить кабинет</button>
+                  <button type="button" onclick="deleteAccount()" class="px-4 py-2 rounded-full btn-subtle text-[12px] font-medium text-[#64748B]" data-i18n="prof_delete">Удалить кабинет</button>
                 </div>
               </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB: REQUISITES (Dedicated Separate Section for ИП / ТОО!) -->
+        <section id="tab-requisites" class="hidden space-y-6 fade">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-[22px] font-bold text-[#0F172A]" data-i18n="prof_req_title">Реквизиты ИП / ТОО (для Счёта 1С, АВР и ЭСФ)</h2>
+              <p class="text-[13px] text-[#475569]">Хранятся приватно и автоматически подставляются в ваши документы.</p>
+            </div>
+            <button type="button" onclick="switchTab('docs')" class="px-4 py-2 rounded-full btn-ghost text-[12.5px] font-semibold">Перейти к документам →</button>
+          </div>
+
+          <div class="glass-card rounded-[24px] p-6 sm:p-7 max-w-3xl space-y-5">
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div class="sm:col-span-2"><label class="text-[12px] text-[#475569] font-medium block mb-1" data-i18n="prof_lbl_entity">Полное наименование ИП / ТОО</label><input id="p-sup-name" type="text" placeholder='ИП "Кусайынов А." или ТОО "..."' class="apple-input" /></div>
+              <div class="sm:col-span-2"><label class="text-[12px] text-[#475569] font-medium block mb-1" data-i18n="prof_lbl_addr">Юридический адрес</label><input id="p-sup-addr" type="text" placeholder="Республика Казахстан, г. Алматы..." class="apple-input" /></div>
+              <div><label class="text-[12px] text-[#475569] font-medium block mb-1" data-i18n="prof_lbl_bin">БИН / ИИН (12 цифр)</label><input id="p-sup-bin" type="text" placeholder="000000000000" class="apple-input tabular-nums" /></div>
+              <div><label class="text-[12px] text-[#475569] font-medium block mb-1" data-i18n="prof_lbl_kbe">КБе (17 для ТОО / 19 для ИП)</label><input id="p-sup-kbe" type="text" placeholder="19" class="apple-input tabular-nums" /></div>
+              <div><label class="text-[12px] text-[#475569] font-medium block mb-1" data-i18n="prof_lbl_iban">ИИК (IBAN)</label><input id="p-sup-iban" type="text" placeholder="KZ..." class="apple-input tabular-nums" /></div>
+              <div><label class="text-[12px] text-[#475569] font-medium block mb-1" data-i18n="prof_lbl_bik">БИК банка</label><input id="p-sup-bik" type="text" placeholder="CASPKZKA" class="apple-input tabular-nums" /></div>
+              <div><label class="text-[12px] text-[#475569] font-medium block mb-1" data-i18n="prof_lbl_bank">Банк бенефициара</label><input id="p-sup-bank" type="text" placeholder='АО "Kaspi Bank"' class="apple-input" /></div>
+              <div><label class="text-[12px] text-[#475569] font-medium block mb-1" data-i18n="prof_lbl_signer">Подписант (ФИО)</label><input id="p-sup-signer" type="text" placeholder="Кусайынов А." class="apple-input" /></div>
+              <div>
+                <label class="text-[12px] text-[#475569] font-medium block mb-1">Форма деятельности</label>
+                <select id="p-entity-type" class="apple-input">
+                  <option value="ip">ИП (Индивидуальный предприниматель)</option>
+                  <option value="too">ТОО (Товарищество)</option>
+                  <option value="self">Самозанятый / Физлицо</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-[12px] text-[#475569] font-medium block mb-1">Режим НДС по умолчанию</label>
+                <select id="p-default-vat" class="apple-input">
+                  <option value="none">Без НДС</option>
+                  <option value="12">Плательщик НДС (12%)</option>
+                  <option value="16">Плательщик НДС (16%)</option>
+                </select>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="text-[12px] text-[#475569] font-medium block mb-1">Налоговый режим (для справочного расчёта в CRM)</label>
+                <select id="p-tax-regime" class="apple-input">
+                  <option value="simplified_3">ИП / ТОО на Упрощёнке (ориентир 3%)</option>
+                  <option value="self_employed_4">Самозанятый / СНР (ориентир 4%)</option>
+                  <option value="general_ip_10">ИП на ОУР (ориентир 10% ИПН)</option>
+                  <option value="general_too_20">ТОО на ОУР (ориентир 20% КПН)</option>
+                </select>
+              </div>
+            </div>
+            <div class="pt-3 border-t border-[#1877F2]/10 flex items-center justify-between gap-3">
+              <span class="text-[12px] text-[#64748B]">Реквизиты видите только вы (защищено RLS).</span>
+              <button type="button" onclick="saveProfile()" class="px-6 py-2.5 rounded-full btn-apple text-[13px] font-semibold">Сохранить реквизиты</button>
             </div>
           </div>
         </section>
@@ -1575,6 +1634,7 @@
         </div>
       </div>
 
+      <div id="pub-socials" class="flex flex-wrap gap-2"></div>
       <div id="pub-cases" class="grid sm:grid-cols-2 gap-3"></div>
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" onclick="closeModal('public-modal'); openStandardApprovalModal()" class="px-5 py-2.5 rounded-full btn-apple text-[13px] font-medium">Предложить сделку по стандарту</button>
