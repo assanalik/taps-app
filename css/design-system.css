@@ -1,0 +1,543 @@
+/* ==========================================================================
+   taps Design System — Luminous Glassmorphism + Modern Fintech Light
+   Inspired by Apple / Stripe / Revolut Light (ZERO flat black UI blocks!)
+   Background: #F4F8FF + animated Aurora Mesh | Primary Ink: #0F172A
+   Secondary Ink: #475569 | Signature Gradient: #2B8BFF -> #1877F2
+   Trust & Live Accent: #10B981 (Emerald) | Cyan Highlight: #06B6D4
+   ========================================================================== */
+
+:root {
+  --bg: #F4F8FF;
+  --surface: rgba(255, 255, 255, 0.78);
+  --surface-solid: #FFFFFF;
+  --surface-subtle: #EFF5FF;
+  --surface-hover: #E3EEFF;
+  --ink: #0F172A;
+  --ink-secondary: #334155;
+  --muted: #475569;
+  --faint: #64748B;
+  --accent: #1877F2;
+  --accent-light: #2B8BFF;
+  --accent-cyan: #06B6D4;
+  --accent-hover: #1466D6;
+  --accent-soft: rgba(24, 119, 242, 0.10);
+  --emerald: #10B981;
+  --emerald-soft: rgba(16, 185, 129, 0.12);
+  --line: rgba(15, 23, 42, 0.08);
+  --line-strong: rgba(24, 119, 242, 0.18);
+  --glass-border: rgba(255, 255, 255, 0.92);
+  --shadow-glass: 0 20px 50px -15px rgba(24, 119, 242, 0.15), 0 4px 12px rgba(15, 23, 42, 0.04);
+  --shadow-hover: 0 26px 60px -14px rgba(24, 119, 242, 0.22), 0 8px 20px rgba(15, 23, 42, 0.06);
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', 'Segoe UI', sans-serif;
+  background-color: var(--bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4 {
+  letter-spacing: -0.03em;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Signature Gradient Text */
+.text-gradient {
+  background: linear-gradient(120deg, #0066FF 0%, #2B8BFF 52%, #06B6D4 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Animated Luminous Aurora / Mesh Surfaces */
+.aurora-section {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #F8FBFF 0%, #F4F8FF 100%);
+}
+
+.aurora-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(72px);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.aurora-orb-1 {
+  width: 520px;
+  height: 520px;
+  top: -180px;
+  left: -120px;
+  background: rgba(56, 189, 248, 0.24);
+  animation: auroraDrift1 16s ease-in-out infinite alternate;
+}
+
+.aurora-orb-2 {
+  width: 560px;
+  height: 560px;
+  top: -80px;
+  right: -140px;
+  background: rgba(24, 119, 242, 0.18);
+  animation: auroraDrift2 20s ease-in-out infinite alternate;
+}
+
+.aurora-orb-3 {
+  width: 420px;
+  height: 420px;
+  bottom: -160px;
+  left: 36%;
+  background: rgba(16, 185, 129, 0.14);
+  animation: auroraDrift3 18s ease-in-out infinite alternate;
+}
+
+@keyframes auroraDrift1 {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(48px, 32px) scale(1.08); }
+}
+
+@keyframes auroraDrift2 {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(-44px, 40px) scale(1.06); }
+}
+
+@keyframes auroraDrift3 {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(30px, -34px) scale(1.1); }
+}
+
+/* Luminous Glassmorphism Cards */
+.glass-card,
+.apple-card {
+  background: rgba(255, 255, 255, 0.76);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow: var(--shadow-glass);
+}
+
+.glass-strong {
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(24px) saturate(190%);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.96);
+  box-shadow: 0 24px 60px -16px rgba(24, 119, 242, 0.20), 0 4px 14px rgba(15, 23, 42, 0.05);
+}
+
+.apple-card-hover {
+  transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.26s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease;
+}
+
+.apple-card-hover:hover {
+  border-color: rgba(43, 139, 255, 0.38);
+  box-shadow: var(--shadow-hover);
+  transform: translateY(-3px);
+}
+
+/* Highlighted PRO Gradient Border Card */
+.pro-card-glow {
+  position: relative;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(240, 247, 255, 0.94) 100%);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  box-shadow: 0 28px 65px -16px rgba(24, 119, 242, 0.28), 0 0 0 1px rgba(43, 139, 255, 0.32);
+}
+
+.pro-card-glow::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  padding: 2px;
+  background: linear-gradient(135deg, #2B8BFF 0%, #1877F2 55%, #06B6D4 100%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Frosted Glass Bar */
+.glass-bar {
+  background: rgba(248, 251, 255, 0.78);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+}
+
+/* Luminous Glass Icon Capsules */
+.icon-chip {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, rgba(43, 139, 255, 0.12) 0%, rgba(6, 182, 212, 0.10) 100%);
+  border: 1px solid rgba(43, 139, 255, 0.20);
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.icon-chip-accent {
+  background: linear-gradient(135deg, #2B8BFF 0%, #1877F2 100%);
+  border-color: rgba(255, 255, 255, 0.35);
+  color: #FFFFFF;
+  box-shadow: 0 8px 20px -6px rgba(24, 119, 242, 0.45);
+}
+
+.icon-chip-emerald {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.16) 0%, rgba(6, 182, 212, 0.12) 100%);
+  border-color: rgba(16, 185, 129, 0.26);
+  color: #059669;
+}
+
+/* Official TAPS Brand Logo Mark */
+.taps-logo-mark {
+  background: linear-gradient(135deg, #2B8BFF 0%, #1877F2 100%);
+  box-shadow: 0 8px 20px -6px rgba(24, 119, 242, 0.55);
+}
+
+/* Live Pulsing Emerald Dot */
+.live-dot {
+  position: relative;
+  display: inline-flex;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--emerald);
+  flex-shrink: 0;
+}
+
+.live-dot::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 9999px;
+  background: rgba(16, 185, 129, 0.45);
+  animation: livePulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes livePulse {
+  0%, 100% { transform: scale(0.9); opacity: 0.7; }
+  50% { transform: scale(1.65); opacity: 0; }
+}
+
+/* Form Inputs */
+.apple-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.9rem;
+  border-radius: 13px;
+  background: rgba(244, 248, 255, 0.85);
+  border: 1px solid rgba(24, 119, 242, 0.14);
+  font-size: 13.5px;
+  color: var(--ink);
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.apple-input::placeholder {
+  color: var(--faint);
+}
+
+.apple-input:focus {
+  outline: none;
+  background: #FFFFFF;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3.5px rgba(43, 139, 255, 0.18);
+}
+
+.apple-input-sm {
+  min-height: 38px;
+  padding: 0.35rem 0.75rem;
+  font-size: 12.5px;
+}
+
+/* Buttons (Vibrant Gradient + Glass — ZERO flat black!) */
+.btn-apple {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #2B8BFF 0%, #1877F2 100%);
+  color: #FFFFFF;
+  box-shadow: 0 10px 26px -8px rgba(24, 119, 242, 0.52);
+  transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.btn-apple:hover {
+  filter: brightness(1.04);
+  box-shadow: 0 14px 32px -8px rgba(24, 119, 242, 0.62);
+  transform: translateY(-1px);
+}
+
+.btn-apple:active {
+  transform: scale(0.985);
+}
+
+/* Subtle Shimmer Sweep on Hero Primary CTA */
+.btn-shimmer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.36) 50%, transparent 80%);
+  animation: ctaShimmer 4.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes ctaShimmer {
+  0%, 55% { left: -120%; }
+  100% { left: 160%; }
+}
+
+.btn-ghost {
+  background: rgba(255, 255, 255, 0.80);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: var(--ink);
+  border: 1px solid rgba(24, 119, 242, 0.18);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.14s ease, box-shadow 0.16s ease;
+}
+
+.btn-ghost:hover {
+  background: #FFFFFF;
+  border-color: rgba(43, 139, 255, 0.40);
+  box-shadow: 0 8px 22px -6px rgba(24, 119, 242, 0.16);
+  transform: translateY(-1px);
+}
+
+.btn-ghost:active {
+  transform: scale(0.985);
+}
+
+.btn-subtle {
+  background: var(--surface-subtle);
+  color: var(--ink);
+  border: 1px solid rgba(24, 119, 242, 0.10);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-subtle:hover {
+  background: var(--surface-hover);
+  color: var(--accent);
+}
+
+/* Segmented Controls */
+.seg-track {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(24, 119, 242, 0.08);
+  border: 1px solid rgba(24, 119, 242, 0.12);
+  gap: 2px;
+}
+
+.seg-btn {
+  padding: 7px 15px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--muted);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  white-space: nowrap;
+}
+
+.seg-btn:hover {
+  color: var(--ink);
+}
+
+.seg-btn.active {
+  background: #FFFFFF;
+  color: var(--accent);
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(24, 119, 242, 0.16);
+}
+
+/* Compact Glass Language Switcher */
+.lang-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(24, 119, 242, 0.16);
+}
+
+.lang-btn {
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  transition: all 0.16s ease;
+}
+
+.lang-btn.active {
+  background: linear-gradient(135deg, #2B8BFF 0%, #1877F2 100%);
+  color: #FFFFFF;
+  box-shadow: 0 3px 10px rgba(24, 119, 242, 0.30);
+}
+
+/* Sidebar Navigation */
+.nav-active {
+  background: linear-gradient(135deg, rgba(43, 139, 255, 0.14) 0%, rgba(24, 119, 242, 0.08) 100%);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.nav-idle {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.nav-idle:hover {
+  background: var(--surface-subtle);
+  color: var(--ink);
+}
+
+/* Pills & Trust Badges */
+.pill-accent {
+  background: rgba(24, 119, 242, 0.11);
+  color: #1466D6;
+}
+
+.pill-emerald {
+  background: rgba(16, 185, 129, 0.13);
+  color: #047857;
+}
+
+.pill-neutral {
+  background: rgba(244, 248, 255, 0.9);
+  color: var(--ink-secondary);
+  border: 1px solid rgba(24, 119, 242, 0.12);
+}
+
+/* 3D Hero Stage + Independent Float Timings */
+.hero-3d-stage {
+  perspective: 1100px;
+}
+
+.hero-3d-inner {
+  transform-style: preserve-3d;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.float-slow {
+  animation: floatA 6.2s ease-in-out infinite;
+}
+
+.float-med {
+  animation: floatB 5.0s ease-in-out infinite;
+}
+
+.float-fast {
+  animation: floatC 4.4s ease-in-out infinite;
+}
+
+@keyframes floatA {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-7px); }
+}
+
+@keyframes floatB {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes floatC {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+/* Motion & Scroll-Reveal */
+.fade {
+  animation: fadeIn 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.62s cubic-bezier(0.16, 1, 0.3, 1), transform 0.62s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal.reveal-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal-d1 { transition-delay: 0.08s; }
+.reveal-d2 { transition-delay: 0.16s; }
+.reveal-d3 { transition-delay: 0.24s; }
+
+/* Smooth FAQ Accordion Transition */
+details.faq-item {
+  transition: box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+details.faq-item[open] {
+  border-color: rgba(43, 139, 255, 0.32);
+  box-shadow: 0 18px 42px -14px rgba(24, 119, 242, 0.16);
+}
+
+details.faq-item[open] > p {
+  animation: fadeIn 0.24s ease;
+}
+
+/* Mobile Pricing Swipe Carousel Dots */
+.pricing-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: rgba(24, 119, 242, 0.22);
+  transition: width 0.22s ease, background-color 0.22s ease;
+}
+
+.pricing-dot.active {
+  width: 24px;
+  background: linear-gradient(90deg, #2B8BFF, #1877F2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora-orb, .float-slow, .float-med, .float-fast, .btn-shimmer::after, .live-dot::after {
+    animation: none !important;
+  }
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* Official Kazakhstan 1C & AVR Document Paper (Strict B&W for A4 Print!) */
+.kz-paper { font-family: Arial, 'Helvetica Neue', sans-serif; color: #000000; background: #FFFFFF; }
+.kz-tbl { width: 100%; border-collapse: collapse; }
+.kz-tbl th, .kz-tbl td { border: 1px solid #000000; padding: 4px 6px; vertical-align: top; }
+.kz-tbl th { font-weight: 700; text-align: center; }
+
+/* Progress & Rating Bars */
+.rating-bar-track { height: 7px; border-radius: 999px; background: rgba(24, 119, 242, 0.12); overflow: hidden; }
+.rating-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #2B8BFF 0%, #1877F2 60%, #06B6D4 100%); transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1); }

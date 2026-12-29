@@ -1,0 +1,4 @@
+# Supabase CLI config (only the parts taps needs).
+# Telegram auth is called before the user has a session, so JWT check is off for it.
+[functions.telegram-auth]
+verify_jwt = false
