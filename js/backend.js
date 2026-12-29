@@ -169,7 +169,7 @@
       S.instagramUrl = p.instagram_url || '';
       S.specOnly = String(p.spec || '').split('•')[0].trim();
       S.spec = p.spec || [S.specOnly, S.city].filter(Boolean).join(' • ');
-      S.slug = p.slug || S.slug;
+      S.slug = p.telegram_username ? p.telegram_username.replace(/^@/, '') : (p.slug || S.slug);
       S.role = p.role || S.role;
       S.plan = p.plan || 'free';
       S.planExpiresAt = p.plan_expires_at || null;
@@ -179,9 +179,6 @@
       S.attestScore = p.attest_score || '';
       S.primaryAuth = p.telegram_id ? 'Telegram' : (identities.includes('google') ? 'Google' : 'Email');
       S.linked = { Telegram: !!p.telegram_id, Google: identities.includes('google'), Email: !!realEmail };
-
-      const adminLink = $('dnav-admin-crm');
-      if (adminLink) adminLink.classList.toggle('hidden', !S.isAdmin);
 
       const r = req.data || {};
       S.supName = r.sup_name || '';

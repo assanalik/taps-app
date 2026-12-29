@@ -636,13 +636,16 @@
     const nameParts = String(S.displayName || '').trim().split(/\s+/);
     setVal('p-first-name', S.firstName || nameParts[0] || '');
     setVal('p-last-name', S.lastName || nameParts.slice(1).join(' ') || '');
-    setVal('p-age', S.age || '');
-    setVal('p-experience', S.experienceYears !== undefined && S.experienceYears !== null ? S.experienceYears : '');
+    setVal('p-birth-date', S.birthDate || '');
+    updateAgeCalcBadge(S.birthDate, S.age);
+    setVal('p-experience', S.experienceYears !== undefined && S.experienceYears !== null ? S.experienceYears : 0);
     setVal('p-spec-only', S.specOnly || String(S.spec || '').split('•')[0].trim());
     setVal('p-city', S.city || (String(S.spec || '').split('•')[1] || '').trim());
     setVal('p-bio', S.bio || '');
     setVal('p-tg-url', S.telegramUrl || '');
     setVal('p-ig-url', S.instagramUrl || '');
+    const tgHandle = extractTgUsername(S.telegramUrl);
+    if (tgHandle) S.slug = tgHandle;
     setVal('p-slug', S.slug);
     setVal('p-sup-name', S.supName);
     setVal('p-sup-addr', S.supAddr);
@@ -703,21 +706,69 @@
     showToast('Фотография удалена');
   };
 
+  function extractTgUsername(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return '';
+    const m = s.match(/(?:https?:\/\/)?(?:t\.me|telegram\.me)\/([A-Za-z0-9_]+)/i);
+    if (m) return m[1];
+    return s.replace(/^@+/, '').replace(/[^A-Za-z0-9_]/g, '');
+  }
+
+  function calcAgeFromIso(iso) {
+    if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
+    const dob = new Date(iso + 'T00:00:00');
+    const now = new Date();
+    let age = now.getFullYear() - dob.getFullYear();
+    const m = now.getMonth() - dob.getMonth();
+    if (m < 0 || (m === 0 && now.getDate() < dob.getDate())) age--;
+    return age >= 10 && age <= 100 ? age : null;
+  }
+
+  function updateAgeCalcBadge(iso, fallbackAge) {
+    const el = $('p-age-calc');
+    if (!el) return;
+    const age = calcAgeFromIso(iso) || fallbackAge;
+    el.textContent = age ? `${age} лет` : '';
+  }
+
+  window.onBirthDateChange = function () {
+    const iso = $('p-birth-date')?.value || '';
+    S.birthDate = iso;
+    S.age = calcAgeFromIso(iso);
+    updateAgeCalcBadge(iso, S.age);
+  };
+
+  window.stepExperience = function (delta) {
+    const inp = $('p-experience');
+    if (!inp) return;
+    const cur = Math.max(0, Number(inp.value || 0));
+    const next = Math.max(0, Math.min(50, cur + delta));
+    inp.value = next;
+    S.experienceYears = next;
+  };
+
+  window.syncSlugFromTelegram = function () {
+    const handle = extractTgUsername($('p-tg-url')?.value || '');
+    if (handle && $('p-slug')) $('p-slug').value = handle;
+  };
+
   window.saveProfile = function () {
     const fn = $('p-first-name')?.value?.trim() || '';
     const ln = $('p-last-name')?.value?.trim() || '';
     S.firstName = fn;
     S.lastName = ln;
     if (fn || ln) S.displayName = [fn, ln].filter(Boolean).join(' ');
-    S.age = $('p-age')?.value ? Number($('p-age').value) : null;
-    S.experienceYears = $('p-experience')?.value !== '' ? Number($('p-experience').value) : null;
+    S.birthDate = $('p-birth-date')?.value || S.birthDate || '';
+    S.age = calcAgeFromIso(S.birthDate) || S.age || null;
+    S.experienceYears = $('p-experience')?.value !== '' ? Number($('p-experience').value) : 0;
     S.specOnly = $('p-spec-only')?.value?.trim() || '';
     S.city = $('p-city')?.value?.trim() || '';
     S.spec = [S.specOnly, S.city].filter(Boolean).join(' • ');
     S.bio = $('p-bio')?.value?.trim() || '';
     S.telegramUrl = $('p-tg-url')?.value?.trim() || '';
     S.instagramUrl = $('p-ig-url')?.value?.trim() || '';
-    S.slug = ($('p-slug')?.value?.trim() || S.slug || 'arman').replace(/[^a-zA-Z0-9_-]/g, '') || 'arman';
+    const tgHandle = extractTgUsername(S.telegramUrl);
+    S.slug = tgHandle || ($('p-slug')?.value?.trim() || S.slug || 'user').replace(/[^a-zA-Z0-9_-]/g, '') || 'user';
     S.supName = $('p-sup-name')?.value?.trim() || '';
     S.supAddr = $('p-sup-addr')?.value?.trim() || '';
     S.supBin = $('p-sup-bin')?.value?.trim() || '';

@@ -942,7 +942,6 @@
           <button type="button" onclick="switchTab('docs')" id="dnav-docs" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13.5px] nav-idle"><i data-lucide="file-spreadsheet" class="w-4 h-4"></i><span data-i18n="nav_docs">Генерация документов</span></button>
           <button type="button" onclick="switchTab('requisites')" id="dnav-requisites" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13.5px] nav-idle"><i data-lucide="building-2" class="w-4 h-4"></i><span>Реквизиты ИП / ТОО</span></button>
           <button type="button" onclick="openStandardsCatalog()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13.5px] nav-idle"><i data-lucide="book-open" class="w-4 h-4"></i><span data-i18n="nav_standards_cab">Каталог стандартов</span></button>
-          <a href="admin.html" id="dnav-admin-crm" class="hidden w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13.5px] font-semibold text-[#1877F2] bg-[#EFF5FF] hover:bg-[#E1EEFF] transition"><i data-lucide="shield-check" class="w-4 h-4"></i><span>Admin CRM</span></a>
         </div>
 
         <!-- Group 2: Market & Growth -->
@@ -1459,15 +1458,9 @@
 
         <!-- TAB: PROFILE & SETTINGS (Clean Personal Info + Socials, NO Stamp PNG, NO Requisites!) -->
         <section id="tab-profile" class="hidden space-y-6 fade">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 class="text-[22px] font-bold text-[#0F172A]" data-i18n="prof_title">Личный профиль</h2>
-              <p class="text-[13px] text-[#475569]">Имя, фамилия, возраст, специализация, город, опыт работы и соцсети для клиентов.</p>
-            </div>
-            <button type="button" onclick="switchTab('requisites')" class="px-4 py-2 rounded-full btn-ghost text-[12.5px] font-semibold inline-flex items-center gap-1.5">
-              <i data-lucide="building-2" class="w-4 h-4 text-[#1877F2]"></i>
-              <span>Реквизиты ИП / ТОО →</span>
-            </button>
+          <div>
+            <h2 class="text-[22px] font-bold text-[#0F172A]" data-i18n="prof_title">Личный профиль</h2>
+            <p class="text-[13px] text-[#475569]">Имя, фамилия, дата рождения, специализация, город, опыт работы и соцсети.</p>
           </div>
 
           <div class="grid lg:grid-cols-12 gap-5">
@@ -1511,24 +1504,88 @@
               </div>
             </div>
 
-            <!-- Right Column: Separate Personal Fields + Social Links -->
+            <!-- Right Column: Separate Personal Fields + Dropdowns + Stepper + iOS Date Picker -->
             <div class="lg:col-span-7 glass-card rounded-[24px] p-6 space-y-5">
               <div class="grid sm:grid-cols-2 gap-3.5">
                 <div><label class="text-[12px] text-[#475569] font-medium block mb-1">Имя</label><input id="p-first-name" type="text" placeholder="Асанали" class="apple-input" /></div>
                 <div><label class="text-[12px] text-[#475569] font-medium block mb-1">Фамилия</label><input id="p-last-name" type="text" placeholder="Кусайынов" class="apple-input" /></div>
-                <div><label class="text-[12px] text-[#475569] font-medium block mb-1">Возраст</label><input id="p-age" type="number" min="14" max="100" placeholder="26" class="apple-input tabular-nums" /></div>
-                <div><label class="text-[12px] text-[#475569] font-medium block mb-1">Опыт работы (лет)</label><input id="p-experience" type="number" min="0" max="60" placeholder="3" class="apple-input tabular-nums" /></div>
-                <div><label class="text-[12px] text-[#475569] font-medium block mb-1">Специализация</label><input id="p-spec-only" type="text" placeholder="Таргетолог / Видеограф / Дизайнер" class="apple-input" /></div>
-                <div><label class="text-[12px] text-[#475569] font-medium block mb-1">Город</label><input id="p-city" type="text" placeholder="Алматы" class="apple-input" /></div>
+                <div>
+                  <label class="text-[12px] text-[#475569] font-medium flex items-center justify-between mb-1">
+                    <span>Дата рождения</span>
+                    <span id="p-age-calc" class="text-[11px] font-semibold text-[#1877F2]"></span>
+                  </label>
+                  <input id="p-birth-date" type="date" onchange="onBirthDateChange()" class="apple-input tabular-nums" />
+                </div>
+                <div>
+                  <label class="text-[12px] text-[#475569] font-medium block mb-1">Опыт работы (лет)</label>
+                  <div class="flex items-center gap-2">
+                    <button type="button" onclick="stepExperience(-1)" class="w-11 h-11 rounded-xl btn-ghost font-bold text-[18px] flex items-center justify-center shrink-0" aria-label="Уменьшить">−</button>
+                    <input id="p-experience" type="number" min="0" max="50" value="0" class="apple-input text-center font-bold tabular-nums" />
+                    <button type="button" onclick="stepExperience(1)" class="w-11 h-11 rounded-xl btn-ghost font-bold text-[18px] flex items-center justify-center shrink-0" aria-label="Увеличить">+</button>
+                  </div>
+                </div>
+                <div>
+                  <label class="text-[12px] text-[#475569] font-medium block mb-1">Специализация</label>
+                  <select id="p-spec-only" class="apple-input">
+                    <option value="">Выберите специализацию</option>
+                    <option value="Таргетолог (Meta / TikTok)">Таргетолог (Meta / TikTok)</option>
+                    <option value="Видеограф / Reels-мейкер">Видеограф / Reels-мейкер</option>
+                    <option value="Моушн-дизайнер">Моушн-дизайнер</option>
+                    <option value="Дизайнер / Инфографика Kaspi">Дизайнер / Инфографика Kaspi</option>
+                    <option value="SMM-специалист">SMM-специалист</option>
+                    <option value="Веб-дизайнер / UI-UX">Веб-дизайнер / UI-UX</option>
+                    <option value="Разработчик сайтов / IT">Разработчик сайтов / IT</option>
+                    <option value="Маркетолог / Аудит">Маркетолог / Аудит</option>
+                    <option value="Копирайтер / Сценарист">Копирайтер / Сценарист</option>
+                    <option value="Презентации / КП / Упаковка">Презентации / КП / Упаковка</option>
+                    <option value="Бухгалтер РК">Бухгалтер РК</option>
+                    <option value="Юрист РК">Юрист РК</option>
+                    <option value="Продюсер / Проджект-менеджер">Продюсер / Проджект-менеджер</option>
+                    <option value="Другое">Другое</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="text-[12px] text-[#475569] font-medium block mb-1">Город / Область (РК)</label>
+                  <select id="p-city" class="apple-input">
+                    <option value="">Выберите город</option>
+                    <option value="Алматы">Алматы</option>
+                    <option value="Астана">Астана</option>
+                    <option value="Шымкент">Шымкент</option>
+                    <option value="Караганда">Караганда</option>
+                    <option value="Актобе">Актобе</option>
+                    <option value="Атырау">Атырау</option>
+                    <option value="Актау">Актау</option>
+                    <option value="Павлодар">Павлодар</option>
+                    <option value="Усть-Каменогорск">Усть-Каменогорск</option>
+                    <option value="Семей">Семей</option>
+                    <option value="Костанай">Костанай</option>
+                    <option value="Кызылорда">Кызылорда</option>
+                    <option value="Тараз">Тараз</option>
+                    <option value="Уральск">Уральск</option>
+                    <option value="Петропавловск">Петропавловск</option>
+                    <option value="Туркестан">Туркестан</option>
+                    <option value="Кокшетау">Кокшетау</option>
+                    <option value="Талдыкорган">Талдыкорган</option>
+                    <option value="Жезказган">Жезказган</option>
+                    <option value="Конаев">Конаев</option>
+                    <option value="Весь Казахстан (Удалённо)">Весь Казахстан (Удалённо)</option>
+                  </select>
+                </div>
                 <div class="sm:col-span-2"><label class="text-[12px] text-[#475569] font-medium block mb-1">О себе и ключевые навыки</label><textarea id="p-bio" rows="2" placeholder="Коротко расскажите о вашем опыте, нишах и формате работы..." class="apple-input"></textarea></div>
               </div>
 
               <div class="pt-4 border-t border-[#1877F2]/10 space-y-3.5">
                 <div class="font-bold text-[14.5px] text-[#0F172A]">Контакты для клиентов (отображаются в публичном профиле)</div>
                 <div class="grid sm:grid-cols-2 gap-3.5">
-                  <div><label class="text-[12px] text-[#475569] font-medium block mb-1">Telegram (ссылка или @username)</label><input id="p-tg-url" type="text" placeholder="https://t.me/username" class="apple-input" /></div>
+                  <div><label class="text-[12px] text-[#475569] font-medium block mb-1">Telegram (ссылка или @username)</label><input id="p-tg-url" type="text" oninput="syncSlugFromTelegram()" placeholder="https://t.me/username" class="apple-input" /></div>
                   <div><label class="text-[12px] text-[#475569] font-medium block mb-1">Instagram (ссылка или @username)</label><input id="p-ig-url" type="text" placeholder="https://instagram.com/username" class="apple-input" /></div>
-                  <div class="sm:col-span-2"><label class="text-[12px] text-[#475569] font-medium block mb-1" data-i18n="prof_lbl_slug">Адрес публичного портфолио</label><input id="p-slug" type="text" class="apple-input" /></div>
+                  <div class="sm:col-span-2">
+                    <label class="text-[12px] text-[#475569] font-medium block mb-1" data-i18n="prof_lbl_slug">Адрес публичного портфолио (= никнейм Telegram)</label>
+                    <div class="flex items-center gap-2">
+                      <span class="text-[12px] font-semibold text-[#64748B] shrink-0">taps.asia/#pro/</span>
+                      <input id="p-slug" type="text" readonly class="apple-input bg-[#F4F8FF] text-[#1877F2] font-semibold" />
+                    </div>
+                  </div>
                 </div>
               </div>
 
