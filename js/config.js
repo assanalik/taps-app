@@ -7,8 +7,8 @@
    ========================================================================== */
 window.TAPS_CONFIG = {
   // Supabase → Project Settings → API
-  SUPABASE_URL: 'https://xqtcccswcbgfvqvxwydj.supabase.co',
-  SUPABASE_ANON_KEY: 'sb_publishable_Z7SsXxDohFs2Vf5D0uOMCg_ZKiA2oXz', // public publishable key (protected by RLS)
+  SUPABASE_URL: 'https://ymssaxzkbznbquepwzmc.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable_nU2Y8yE3NEnjkzmdIkXvMQ_k-Ue_6ia', // public publishable key (protected by RLS)
 
   // Telegram bot username without @ (used for Login Widget on the web version)
   TELEGRAM_BOT_USERNAME: 'taps_kz_bot',
