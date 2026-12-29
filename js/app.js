@@ -1659,10 +1659,10 @@
     if ($('pub-qr-box')) $('pub-qr-box').innerHTML = V.buildQrSvg(url);
     if ($('pub-socials')) {
       const statusMap = {
-        available: '🟢 Свободен — беру проекты',
-        collab: '✨ Открыт к сотрудничеству',
-        working: '🔵 Работаю над проектом',
-        busy: '⏳ Занят на ближайшую неделю'
+        available: '🟢 В поиске • «Таптым»',
+        collab: '⚡ В 1 тап • Открыт к коллабам',
+        working: '🔵 В потоке • В проекте',
+        busy: '🔒 На паузе • Расписан'
       };
       const links = [];
       if (S.workStatus && statusMap[S.workStatus]) {

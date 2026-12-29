@@ -176,7 +176,11 @@
       S.plan = p.plan || 'free';
       S.planExpiresAt = p.plan_expires_at || null;
       S.isAdmin = !!p.is_admin;
-      S.avatarUrl = p.avatar_url || '';
+      const tgUnsafePhoto = tg?.initDataUnsafe?.user?.photo_url || '';
+      S.avatarUrl = p.avatar_url || tgUnsafePhoto || '';
+      if (!p.avatar_url && tgUnsafePhoto) {
+        sb.from('profiles').update({ avatar_url: tgUnsafePhoto }).eq('id', uid).then(() => {});
+      }
       S.attested = !!p.attested;
       S.attestScore = p.attest_score || '';
       S.primaryAuth = p.telegram_id ? 'Telegram' : (identities.includes('google') ? 'Google' : 'Email');
@@ -408,19 +412,22 @@
     if (!currentUser) { orig.deleteAccount(); return; }
     if (!window.confirm('Удалить ваш кабинет и все данные (профиль, реквизиты, сделки и кейсы) безвозвратно?')) return;
     try {
-      const { data } = await sb.auth.getSession();
-      const token = data?.session?.access_token;
-      const res = await fetch(`${C.SUPABASE_URL}/functions/v1/delete-account`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          apikey: C.SUPABASE_ANON_KEY,
-          Authorization: 'Bearer ' + token
-        }
-      });
-      const out = await res.json().catch(() => ({}));
-      if (!res.ok) { toast('Ошибка удаления: ' + (out.error || res.status)); return; }
-      await sb.auth.signOut();
+      const ref = await sb.auth.refreshSession().catch(() => ({ data: null }));
+      const sess = ref?.data?.session || (await sb.auth.getSession()).data?.session;
+      const token = sess?.access_token;
+      if (token) {
+        const res = await fetch(`${C.SUPABASE_URL}/functions/v1/delete-account`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            apikey: C.SUPABASE_ANON_KEY,
+            Authorization: 'Bearer ' + token
+          }
+        });
+        const out = await res.json().catch(() => ({}));
+        if (!res.ok && res.status !== 401) { toast('Ошибка удаления: ' + (out.error || res.status)); return; }
+      }
+      await sb.auth.signOut().catch(() => {});
       currentUser = null;
       currentProfile = null;
       window.resetTapsState();
@@ -653,15 +660,7 @@
 
   document.addEventListener('DOMContentLoaded', async () => {
     const { data } = await sb.auth.getSession();
-    if (data.session) return; // onAuthStateChange(INITIAL_SESSION) will hydrate
-    if (inTelegram && !/^#pro\//.test(window.location.hash || '')) {
-      const loader = $('auth-loading-banner');
-      if (loader) loader.classList.remove('hidden');
-      try {
-        await telegramAuth({ initData: tg.initData }, 'login');
-      } finally {
-        if (loader) loader.classList.add('hidden');
-      }
-    }
+    if (data.session) return; // Returning user: onAuthStateChange(INITIAL_SESSION) hydrates cleanly
+    // New visitors (including inside Telegram Mini App) stay on the main landing page until they tap «Начать бесплатно» or «Войти»!
   });
 })();

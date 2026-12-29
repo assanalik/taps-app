@@ -590,3 +590,8 @@ html, body {
   transform-origin: top left;
   transition: transform 0.18s ease;
 }
+
+/* Disable accidental double-tap zoom on buttons & controls (mobile Telegram Mini App) */
+button, a, input, select, textarea, label {
+  touch-action: manipulation;
+}
