@@ -57,8 +57,8 @@
       tg.ready();
       tg.expand();
       if (typeof tg.disableVerticalSwipes === 'function') tg.disableVerticalSwipes();
-      if (tg.setHeaderColor) tg.setHeaderColor('#F2FAFB');
-      if (tg.setBackgroundColor) tg.setBackgroundColor('#F2FAFB');
+      if (tg.setHeaderColor) tg.setHeaderColor('#FFFFFF');
+      if (tg.setBackgroundColor) tg.setBackgroundColor('#F0F2F5');
     } catch (_) {}
   }
 
