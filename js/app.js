@@ -7,7 +7,7 @@
    - CRM Retainers + 910 Tax Progress Bar + Telegram/Email Reminders + Request Review
    - Fixed Review Stats (r.isNew === true) + Deal-Linked Reviews + Official Reply
    - Real 5-Question Niche Attestation Exam (80%+ pass score)
-   - Strict Apple Monochrome + Single #24A1DE Accent
+   - Strict Apple Monochrome + Single #1877F2 Accent
    ========================================================================== */
 
 (function () {
@@ -102,13 +102,54 @@
 
   function handleHashRoute() {
     const hash = window.location.hash || '';
-    if (hash.startsWith('#pro/')) {
+    const params = new URLSearchParams(window.location.search || '');
+    const proParam = params.get('pro');
+    if (proParam || hash.startsWith('#pro/')) {
       openPublicProfile();
     } else if (hash.startsWith('#standard/')) {
       const stdId = decodeURIComponent(hash.replace('#standard/', ''));
       openStandardApprovalModal(stdId);
     }
   }
+
+  /* Telegram Mini App 2.0 Native Actions (with graceful browser fallback) */
+  window.scanColleagueQr = function () {
+    const ok = window.TAPS_TG && window.TAPS_TG.scanQr((scanned) => {
+      const m = String(scanned).match(/(?:#pro\/|\?pro=)([A-Za-z0-9_-]+)/i);
+      if (m) {
+        window.location.hash = '#pro/' + encodeURIComponent(m[1]);
+      } else {
+        showToast('QR считан: ' + String(scanned).slice(0, 60));
+      }
+    });
+    if (!ok) showToast('QR-сканер работает внутри Telegram Mini App (@taps_kz_bot)');
+  };
+
+  window.shareProfileToTelegram = function () {
+    const url = V.getProfileShareUrl(S.slug);
+    if (window.TAPS_TG) {
+      window.TAPS_TG.shareProfile(url, `${S.displayName || 'Специалист taps'} — портфолио и стандарты сделок`);
+    } else {
+      window.open(`https://t.me/share/url?url=${encodeURIComponent(url)}`, '_blank', 'noopener,noreferrer');
+    }
+  };
+
+  window.addTapsToHomeScreen = function () {
+    const ok = window.TAPS_TG && window.TAPS_TG.addToHomeScreen();
+    if (!ok) showToast('В браузере нажмите «Поделиться» → «На экран Домой»');
+  };
+
+  window.verifyPhoneViaTelegram = function () {
+    const ok = window.TAPS_TG && window.TAPS_TG.requestPhoneContact((accepted, phone) => {
+      if (accepted) {
+        S.verifiedPhone = phone || 'Подтверждён через Telegram';
+        window.saveTapsState();
+        if ($('tg-phone-label')) $('tg-phone-label').textContent = `Телефон подтверждён ✓ ${phone ? '(' + phone + ')' : ''}`;
+        showToast('Телефон подтверждён через Telegram!');
+      }
+    });
+    if (!ok) showToast('Подтверждение телефона в 1 тап доступно внутри Telegram Mini App');
+  };
 
   /* ------------------------------------------------------------------------
      TRILINGUAL I18N (KZ / RU / EN) + INITIAL KAZAKH BANNER
@@ -268,7 +309,7 @@
     if ($('std-title')) $('std-title').textContent = item.title;
     if ($('std-desc')) $('std-desc').textContent = item.desc;
     if ($('std-client-list')) {
-      $('std-client-list').innerHTML = item.forClient.map(t => `<li class="flex gap-2"><span class="text-[#24A1DE] font-bold">•</span><span>${esc(t)}</span></li>`).join('');
+      $('std-client-list').innerHTML = item.forClient.map(t => `<li class="flex gap-2"><span class="text-[#1877F2] font-bold">•</span><span>${esc(t)}</span></li>`).join('');
     }
     if ($('std-pro-list')) {
       $('std-pro-list').innerHTML = item.forPro.map(t => `<li class="flex gap-2"><span class="text-[#1D1D1F] font-bold">•</span><span>${esc(t)}</span></li>`).join('');
@@ -368,7 +409,7 @@
           <div class="text-[12.5px] text-[#6E6E73]"><strong class="text-[#1D1D1F]">Результат:</strong> ${esc(item.deliverable)}</div>
           <div class="grid sm:grid-cols-2 gap-3 pt-1">
             <div class="p-3.5 rounded-2xl bg-[#F5F5F7] space-y-1">
-              <div class="text-[11px] font-bold uppercase tracking-wider text-[#24A1DE]">Входит в стандарт</div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-[#1877F2]">Входит в стандарт</div>
               <p class="text-[12.5px] text-[#424245] leading-relaxed">${esc(item.inScope)}</p>
             </div>
             <div class="p-3.5 rounded-2xl bg-[#F5F5F7] space-y-1">
@@ -414,7 +455,7 @@
     if ($('sa-body')) {
       $('sa-body').innerHTML = `
         <div class="p-3.5 rounded-2xl bg-[#F5F5F7]"><strong>Результат работы:</strong> ${esc(item.deliverable)}<br/><strong>Регламент правок:</strong> ${esc(item.revisions)}</div>
-        <div class="p-3.5 rounded-2xl bg-[#F5F5F7]"><div class="text-[11px] font-bold uppercase text-[#24A1DE] mb-1">Зона ответственности специалиста</div>${esc(item.inScope)}</div>
+        <div class="p-3.5 rounded-2xl bg-[#F5F5F7]"><div class="text-[11px] font-bold uppercase text-[#1877F2] mb-1">Зона ответственности специалиста</div>${esc(item.inScope)}</div>
         <div class="p-3.5 rounded-2xl bg-[#F5F5F7]"><div class="text-[11px] font-bold uppercase text-[#1D1D1F] mb-1">Вне зоны ответственности (защита сторон)</div>${esc(item.outOfScope)}</div>`;
     }
     const shareBase = window.location && /^https?:/.test(window.location.protocol)
@@ -478,7 +519,7 @@
       if (!btn) return;
       const active = r === role;
       btn.className = active
-        ? 'py-2.5 rounded-xl border-2 border-[#24A1DE] bg-[#24A1DE]/[0.06] text-[12.5px] font-semibold text-[#24A1DE]'
+        ? 'py-2.5 rounded-xl border-2 border-[#1877F2] bg-[#1877F2]/[0.06] text-[12.5px] font-semibold text-[#1877F2]'
         : 'py-2.5 rounded-xl border border-black/10 text-[12.5px] font-medium text-[#424245]';
     });
   };
@@ -570,7 +611,7 @@
         const p = PLAN_META[key];
         const current = S.plan === key;
         return `
-          <div class="rounded-[20px] p-4 border ${current ? 'border-2 border-[#24A1DE] bg-[#24A1DE]/[0.03]' : 'border-black/10 bg-white'} flex flex-col justify-between gap-4">
+          <div class="rounded-[20px] p-4 border ${current ? 'border-2 border-[#1877F2] bg-[#1877F2]/[0.03]' : 'border-black/10 bg-white'} flex flex-col justify-between gap-4">
             <div class="space-y-1.5">
               <div class="flex items-center justify-between">
                 <span class="font-bold text-[15px]">${p.name}</span>
@@ -796,15 +837,15 @@
     const filtered = allKnown.filter(item => !q || item.toLowerCase().includes(q));
     if ($('spec-selected-count')) $('spec-selected-count').textContent = `Выбрано: ${selected.size}`;
     const addCustomHtml = (rawQ && !allKnown.some(x => x.toLowerCase() === q))
-      ? `<button type="button" onclick="addCustomSpec()" class="w-full px-3.5 py-3 rounded-xl border border-dashed border-[#24A1DE] bg-[#F4F4F5] text-[#24A1DE] text-[13px] font-semibold text-left">+ Добавить свою специализацию: «${esc(rawQ)}»</button>`
+      ? `<button type="button" onclick="addCustomSpec()" class="w-full px-3.5 py-3 rounded-xl border border-dashed border-[#1877F2] bg-[#F4F8FF] text-[#1877F2] text-[13px] font-semibold text-left">+ Добавить свою специализацию: «${esc(rawQ)}»</button>`
       : '';
     list.innerHTML = addCustomHtml + (filtered.length ? filtered.map(item => {
       const on = selected.has(item);
       const safe = esc(item).replace(/'/g, "\\'");
       return `
-        <button type="button" onclick="toggleSpecItem('${safe}')" class="w-full px-3.5 py-3 rounded-xl border ${on ? 'border-[#24A1DE] bg-[#EDF7FC] text-[#24A1DE] font-semibold' : 'border-[#24A1DE]/12 bg-white text-[#0F172A]'} text-[13px] text-left flex items-center justify-between gap-2 transition">
+        <button type="button" onclick="toggleSpecItem('${safe}')" class="w-full px-3.5 py-3 rounded-xl border ${on ? 'border-[#1877F2] bg-[#EFF5FF] text-[#1877F2] font-semibold' : 'border-[#1877F2]/12 bg-white text-[#0F172A]'} text-[13px] text-left flex items-center justify-between gap-2 transition">
           <span>${esc(item)}</span>
-          <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] ${on ? 'bg-[#24A1DE] text-white' : 'border border-[#CBD5E1]'}">${on ? '✓' : ''}</span>
+          <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] ${on ? 'bg-[#1877F2] text-white' : 'border border-[#CBD5E1]'}">${on ? '✓' : ''}</span>
         </button>`;
     }).join('') : (!addCustomHtml ? '<div class="p-6 text-center text-[13px] text-[#64748B]">Введите свою специализацию и нажмите «+ Своя»</div>' : ''));
   };
@@ -1068,8 +1109,8 @@
       deepBox.innerHTML = Object.keys(D.CONTRACT_DEEP_CLAUSES).map(k => {
         const item = D.CONTRACT_DEEP_CLAUSES[k];
         return `
-          <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white border border-[#24A1DE]/12 cursor-pointer text-[12px] text-[#334155]">
-            <input type="checkbox" ${selected.has(k) ? 'checked' : ''} onchange="toggleContractDeepClause('${k}', this.checked)" class="mt-0.5 accent-[#24A1DE]" />
+          <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white border border-[#1877F2]/12 cursor-pointer text-[12px] text-[#334155]">
+            <input type="checkbox" ${selected.has(k) ? 'checked' : ''} onchange="toggleContractDeepClause('${k}', this.checked)" class="mt-0.5 accent-[#1877F2]" />
             <span><strong class="text-[#0F172A]">${esc(item.title)}</strong></span>
           </label>`;
       }).join('');
@@ -1441,10 +1482,10 @@
             <div class="text-[12.5px] text-[#334155]">${esc(d.service)}</div>
             <div class="flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-[#64748B]">
               <span class="font-bold text-[15px] text-[#0F172A] tabular-nums">${Number(d.amount || 0).toLocaleString('ru-RU')} ₸</span>
-              <span class="text-[#24A1DE] font-medium tabular-nums">Налог ~${estTax.toLocaleString('ru-RU')} ₸ • ${esc(d.date)}</span>
+              <span class="text-[#1877F2] font-medium tabular-nums">Налог ~${estTax.toLocaleString('ru-RU')} ₸ • ${esc(d.date)}</span>
             </div>
           </div>
-          <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#24A1DE]/10 ${compact ? '' : 'lg:border-t-0 lg:pt-0 shrink-0'}">
+          <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#1877F2]/10 ${compact ? '' : 'lg:border-t-0 lg:pt-0 shrink-0'}">
             ${d.status === 'pending' ? `<button type="button" onclick="moveDealStage('${d.id}','due_soon')" class="px-2.5 py-1.5 rounded-full btn-ghost text-[11px] font-medium">→ Оплата</button>` : ''}
             ${d.status !== 'paid' ? `
               <button type="button" onclick="markDealPaid('${d.id}')" class="px-3 py-1.5 rounded-full btn-apple text-[11px] font-semibold">Оплачено ✓</button>
@@ -1472,7 +1513,7 @@
         { key: 'paid', title: 'Оплачено / Закрыто', items: filtered.filter(d => d.status === 'paid') }
       ];
       list.innerHTML = `<div class="grid lg:grid-cols-3 gap-4 items-start">${cols.map(col => `
-        <div class="rounded-[24px] bg-white/60 border border-[#24A1DE]/10 p-3.5 space-y-3">
+        <div class="rounded-[24px] bg-white/60 border border-[#1877F2]/10 p-3.5 space-y-3">
           <div class="flex items-center justify-between px-1">
             <span class="font-bold text-[13px] text-[#0F172A]">${col.title}</span>
             <span class="px-2 py-0.5 rounded-full pill-neutral text-[11px] font-semibold tabular-nums">${col.items.length}</span>
@@ -1561,17 +1602,17 @@
     if (raw) {
       const igMatch = raw.match(/instagram\.com\/(?:reel|reels|p)\/([A-Za-z0-9_-]+)/i);
       if (igMatch) {
-        return `<div class="w-full h-[320px] bg-white border-b border-[#24A1DE]/10 overflow-hidden"><iframe src="https://www.instagram.com/reel/${esc(igMatch[1])}/embed/" class="w-full h-full border-0" loading="lazy" allowfullscreen></iframe></div>`;
+        return `<div class="w-full h-[320px] bg-white border-b border-[#1877F2]/10 overflow-hidden"><iframe src="https://www.instagram.com/reel/${esc(igMatch[1])}/embed/" class="w-full h-full border-0" loading="lazy" allowfullscreen></iframe></div>`;
       }
       const ytMatch = raw.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/i);
       if (ytMatch) {
-        return `<div class="w-full h-48 bg-black border-b border-[#24A1DE]/10 overflow-hidden"><iframe src="https://www.youtube.com/embed/${esc(ytMatch[1])}" class="w-full h-full border-0" loading="lazy" allowfullscreen></iframe></div>`;
+        return `<div class="w-full h-48 bg-black border-b border-[#1877F2]/10 overflow-hidden"><iframe src="https://www.youtube.com/embed/${esc(ytMatch[1])}" class="w-full h-full border-0" loading="lazy" allowfullscreen></iframe></div>`;
       }
       if (/\.(mp4|webm)(\?|$)/i.test(raw)) {
-        return `<div class="w-full h-48 bg-black border-b border-[#24A1DE]/10 overflow-hidden"><video src="${esc(raw)}" controls playsinline preload="metadata" class="w-full h-full object-cover"></video></div>`;
+        return `<div class="w-full h-48 bg-black border-b border-[#1877F2]/10 overflow-hidden"><video src="${esc(raw)}" controls playsinline preload="metadata" class="w-full h-full object-cover"></video></div>`;
       }
     }
-    return `<div class="h-36 bg-[#F4F4F5] border-b border-[#24A1DE]/10 overflow-hidden">${V.buildCaseCoverSvg(category, metric)}</div>`;
+    return `<div class="h-36 bg-[#F4F8FF] border-b border-[#1877F2]/10 overflow-hidden">${V.buildCaseCoverSvg(category, metric)}</div>`;
   }
 
   function renderPortfolio() {
@@ -1592,7 +1633,7 @@
                 <span class="px-2.5 py-0.5 rounded-full pill-neutral text-[10.5px] font-medium">${esc(c.metric)}</span>
                 ${c.period ? `<span class="px-2.5 py-0.5 rounded-full pill-emerald text-[10.5px] font-medium">${esc(c.period)}</span>` : ''}
               </div>
-              <button type="button" onclick="openCaseModal('${esc(c.id)}')" class="text-[11px] font-semibold text-[#24A1DE] hover:underline">Изменить</button>
+              <button type="button" onclick="openCaseModal('${esc(c.id)}')" class="text-[11px] font-semibold text-[#1877F2] hover:underline">Изменить</button>
             </div>
             <h3 class="font-bold text-[15px] text-[#0F172A] leading-snug">${esc(c.title)}</h3>
             <p class="text-[12.5px] text-[#475569] leading-relaxed">${esc(c.desc)}</p>
@@ -1731,10 +1772,10 @@
     }
     if ($('pub-cases')) {
       $('pub-cases').innerHTML = S.cases.length ? S.cases.slice(0, 4).map(c => `
-        <div class="rounded-2xl bg-[#F4F4F5] overflow-hidden border border-[#24A1DE]/10">
+        <div class="rounded-2xl bg-[#F4F8FF] overflow-hidden border border-[#1877F2]/10">
           ${c.mediaUrl ? buildCaseMediaEmbed(c.mediaUrl, c.category, c.metric) : ''}
           <div class="p-4 space-y-1">
-            <div class="text-[11px] font-semibold text-[#24A1DE]">${esc(c.badge)} • ${esc(c.metric)}</div>
+            <div class="text-[11px] font-semibold text-[#1877F2]">${esc(c.badge)} • ${esc(c.metric)}</div>
             <div class="font-bold text-[13.5px] text-[#0F172A]">${esc(c.title)}</div>
             <div class="text-[12px] text-[#475569]">${esc(c.desc)}</div>
           </div>
@@ -1967,7 +2008,7 @@
             <div class="text-[12px] text-[#6E6E73] mt-0.5">${esc(o.client)} • ${esc(o.clientRating)}</div>
           </div>
           <div class="p-3.5 rounded-2xl bg-[#F5F5F7] text-[12px] space-y-1.5">
-            <div><strong class="text-[#24A1DE]">Входит:</strong> ${esc(o.inScope)}</div>
+            <div><strong class="text-[#1877F2]">Входит:</strong> ${esc(o.inScope)}</div>
             <div><strong class="text-[#1D1D1F]">Защита:</strong> ${esc(o.outOfScope)}</div>
           </div>
         </div>
@@ -2067,7 +2108,7 @@
         <div class="space-y-1.5">
           ${item.opts.map((opt, oi) => `
             <label class="flex items-start gap-2 text-[12.5px] text-[#424245] cursor-pointer">
-              <input type="radio" name="attq-${idx}" value="${oi}" ${oi === 0 ? 'checked' : ''} class="mt-0.5 accent-[#24A1DE]" />
+              <input type="radio" name="attq-${idx}" value="${oi}" ${oi === 0 ? 'checked' : ''} class="mt-0.5 accent-[#1877F2]" />
               <span>${esc(opt)}</span>
             </label>`).join('')}
         </div>
@@ -2172,7 +2213,7 @@
     if (dot) dot.classList.toggle('hidden', unread === 0);
     if (!list) return;
     list.innerHTML = S.notifications.length ? S.notifications.map(n => `
-      <div class="p-3 rounded-2xl ${n.unread ? 'bg-[#24A1DE]/[0.06]' : 'bg-[#F5F5F7]'} space-y-0.5">
+      <div class="p-3 rounded-2xl ${n.unread ? 'bg-[#1877F2]/[0.06]' : 'bg-[#F5F5F7]'} space-y-0.5">
         <div class="flex items-center justify-between gap-2 text-[12px]">
           <span class="font-semibold text-[#1D1D1F]">${esc(n.title)}</span>
           <span class="text-[10.5px] text-[#86868B]">${esc(n.time)}</span>
@@ -2233,16 +2274,16 @@
     if (dashDeals) {
       const active = S.deals.filter(d => d.status !== 'paid').slice(0, 3);
       dashDeals.innerHTML = active.length ? active.map(d => `
-        <div class="p-3.5 rounded-2xl bg-[#F4F4F5] border border-[#24A1DE]/10 flex items-center justify-between gap-3">
+        <div class="p-3.5 rounded-2xl bg-[#F4F8FF] border border-[#1877F2]/10 flex items-center justify-between gap-3">
           <div class="min-w-0">
             <div class="font-bold text-[13.5px] text-[#0F172A] truncate">${esc(d.client)}</div>
             <div class="text-[12px] text-[#475569] truncate">${esc(d.service)}</div>
           </div>
           <div class="text-right shrink-0">
             <div class="font-bold text-[14px] text-[#0F172A] tabular-nums">${Number(d.amount || 0).toLocaleString('ru-RU')} ₸</div>
-            <button type="button" onclick="openDealInDocs('${d.id}')" class="text-[11px] font-semibold text-[#24A1DE] hover:underline">Счёт 1С</button>
+            <button type="button" onclick="openDealInDocs('${d.id}')" class="text-[11px] font-semibold text-[#1877F2] hover:underline">Счёт 1С</button>
           </div>
-        </div>`).join('') : `<div class="p-5 rounded-2xl bg-[#F4F4F5] text-center text-[12.5px] text-[#475569]">Активных сделок пока нет — нажмите «+ Новая сделка» или выберите заказ на бирже.</div>`;
+        </div>`).join('') : `<div class="p-5 rounded-2xl bg-[#F4F8FF] text-center text-[12.5px] text-[#475569]">Активных сделок пока нет — нажмите «+ Новая сделка» или выберите заказ на бирже.</div>`;
     }
   }
 
