@@ -938,11 +938,23 @@
           </button>
         </div>
 
-        <!-- Mobile Role Switcher (visible on < md screens right under Profile!) -->
-        <div class="md:hidden seg-track w-full grid grid-cols-3">
-          <button type="button" onclick="setRole('freelancer')" data-role-btn="freelancer" class="seg-btn active text-[11.5px] px-2 text-center" data-i18n="role_freelancer">Фрилансер</button>
-          <button type="button" onclick="setRole('agency')" data-role-btn="agency" class="seg-btn text-[11.5px] px-2 text-center" data-i18n="role_agency">Команда</button>
-          <button type="button" onclick="setRole('client')" data-role-btn="client" class="seg-btn text-[11.5px] px-2 text-center" data-i18n="role_client">Заказчик</button>
+        <!-- Mobile Role Switcher + Quick Actions (visible on < xl screens right under Profile!) -->
+        <div class="xl:hidden space-y-2">
+          <div class="seg-track w-full grid grid-cols-3">
+            <button type="button" onclick="setRole('freelancer')" data-role-btn="freelancer" class="seg-btn active text-[11.5px] px-1.5 text-center" data-i18n="role_freelancer">Фрилансер</button>
+            <button type="button" onclick="setRole('agency')" data-role-btn="agency" class="seg-btn text-[11.5px] px-1.5 text-center" data-i18n="role_agency">Команда</button>
+            <button type="button" onclick="setRole('client')" data-role-btn="client" class="seg-btn text-[11.5px] px-1.5 text-center" data-i18n="role_client">Заказчик</button>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5 sm:hidden">
+            <button type="button" onclick="toggleMobileSide(false); openAiModal()" class="py-2 px-2.5 rounded-xl btn-ghost text-[11.5px] font-semibold inline-flex items-center justify-center gap-1">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#1877F2]"></i>
+              <span>AI-бриф</span>
+            </button>
+            <button type="button" onclick="toggleMobileSide(false); openPublicProfile()" class="py-2 px-2.5 rounded-xl btn-apple text-[11.5px] font-semibold inline-flex items-center justify-center gap-1">
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+              <span>Визитка</span>
+            </button>
+          </div>
         </div>
 
         <!-- Group 1: Workspace -->
@@ -999,8 +1011,8 @@
         </div>
 
         <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-          <!-- Role Switcher -->
-          <div class="seg-track hidden md:inline-flex">
+          <!-- Role Switcher (Desktop xl+, prevents crushing title on medium screens!) -->
+          <div class="seg-track hidden xl:inline-flex">
             <button type="button" onclick="setRole('freelancer')" id="role-freelancer" data-role-btn="freelancer" class="seg-btn active" data-i18n="role_freelancer">Фрилансер</button>
             <button type="button" onclick="setRole('agency')" id="role-agency" data-role-btn="agency" class="seg-btn" data-i18n="role_agency">Команда</button>
             <button type="button" onclick="setRole('client')" id="role-client" data-role-btn="client" class="seg-btn" data-i18n="role_client">Заказчик</button>
@@ -1161,7 +1173,17 @@
               <button type="button" onclick="setDealViewMode('contracts')" id="dv-contracts" class="seg-btn">Мои договоры</button>
               <button type="button" onclick="setDealViewMode('list')" id="dv-list" class="seg-btn">Все списком</button>
             </div>
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2">
+              <div class="relative flex-1">
+                <i data-lucide="search" class="w-4 h-4 text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input id="deal-search" type="text" oninput="renderDeals()" placeholder="Поиск по клиенту или услуге..." class="apple-input apple-input-sm pl-10 bg-white" />
+              </div>
+              <button type="button" onclick="toggleDealsFilters()" class="px-4 h-10 rounded-xl btn-ghost text-[12.5px] font-semibold inline-flex items-center gap-1.5 shrink-0">
+                <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-[#1877F2]"></i>
+                <span>Фильтры</span>
+              </button>
+            </div>
+            <div id="deals-filters-panel" class="hidden p-3 rounded-2xl bg-white border border-[#1877F2]/12">
               <div class="seg-track overflow-x-auto max-w-full no-scrollbar">
                 <button type="button" onclick="setDealFilter('all')" id="df-all" class="seg-btn active" data-i18n="deals_f_all">Все</button>
                 <button type="button" onclick="setDealFilter('retainer')" id="df-retainer" class="seg-btn">Ведение (MRR)</button>
@@ -1170,7 +1192,6 @@
                 <button type="button" onclick="setDealFilter('pending')" id="df-pending" class="seg-btn" data-i18n="deals_f_pending">Ожидают оплаты</button>
                 <button type="button" onclick="setDealFilter('paid')" id="df-paid" class="seg-btn" data-i18n="deals_f_paid">Оплачено</button>
               </div>
-              <input id="deal-search" type="text" oninput="renderDeals()" placeholder="Поиск по клиенту или услуге..." class="apple-input md:w-60 bg-white" />
             </div>
           </div>
 
@@ -1449,51 +1470,73 @@
               <button type="button" onclick="setMarketSection('specialist')" id="ms-specialist" class="seg-btn" data-i18n="mkt_sec_specialist">Бухгалтер / Юрист</button>
               <button type="button" onclick="setMarketSection('coproject')" id="ms-coproject" class="seg-btn" data-i18n="mkt_sec_coproject">Команды и Со-проекты</button>
             </div>
-            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
-              <input id="mkt-search" type="text" oninput="renderOrders()" placeholder="Поиск по задачам..." class="apple-input apple-input-sm col-span-2 sm:w-44 bg-white" />
-              <select id="mkt-cat" onchange="renderOrders()" class="apple-input apple-input-sm sm:w-36 bg-white">
-                <option value="all">Все сферы</option>
-                <option value="target">Таргет / Ads</option>
-                <option value="video">Видео / Reels</option>
-                <option value="design">Дизайн / Kaspi</option>
-                <option value="smm">SMM</option>
-                <option value="web">Сайты / IT</option>
-                <option value="b2b">Бухгалтер / Юрист</option>
-              </select>
-              <select id="mkt-format" onchange="renderOrders()" class="apple-input apple-input-sm sm:w-36 bg-white">
-                <option value="all">Любой формат</option>
-                <option value="Удалённо">Удалённо</option>
-                <option value="Офлайн">Офлайн</option>
-                <option value="Гибрид">Гибрид</option>
-              </select>
-              <select id="mkt-city" onchange="renderOrders()" class="apple-input apple-input-sm sm:w-36 bg-white">
-                <option value="all">Все города</option>
-                <option value="Алматы">Алматы</option>
-                <option value="Астана">Астана</option>
-                <option value="Шымкент">Шымкент</option>
-                <option value="Караганда">Караганда</option>
-                <option value="Весь Казахстан">Весь Казахстан</option>
-              </select>
-              <select id="mkt-budget" onchange="renderOrders()" class="apple-input apple-input-sm sm:w-36 bg-white">
-                <option value="all">Любой бюджет</option>
-                <option value="50000">от 50 000 ₸</option>
-                <option value="150000">от 150 000 ₸</option>
-                <option value="300000">от 300 000 ₸</option>
-              </select>
-              <select id="mkt-entity" onchange="renderOrders()" class="apple-input apple-input-sm sm:w-36 bg-white">
-                <option value="all">ИП / Физлицо: все</option>
-                <option value="ip_too">Требуется ИП / ТОО</option>
-                <option value="any">Можно без ИП</option>
-              </select>
-              <select id="mkt-vat" onchange="renderOrders()" class="apple-input apple-input-sm sm:w-36 bg-white">
-                <option value="all">НДС: любой</option>
-                <option value="with_vat">С НДС</option>
-                <option value="no_vat">Без НДС</option>
-              </select>
-              <label class="inline-flex items-center justify-center gap-1.5 text-[12px] font-semibold text-[#0F172A] px-3 py-2 rounded-xl bg-white border border-[#1877F2]/18 cursor-pointer">
-                <input id="mkt-attested-only" type="checkbox" onchange="renderOrders()" class="accent-[#1877F2]" />
-                <span>Аттестован</span>
-              </label>
+            <!-- Clean Search Bar + Collapsible Filters Button (Hidden by default for zero mobile clutter!) -->
+            <div class="flex items-center gap-2">
+              <div class="relative flex-1">
+                <i data-lucide="search" class="w-4 h-4 text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input id="mkt-search" type="text" oninput="renderOrders()" placeholder="Поиск по вакансиям и заказам..." class="apple-input apple-input-sm pl-10 bg-white" />
+              </div>
+              <button type="button" onclick="toggleMarketFilters()" class="px-4 h-10 rounded-xl btn-ghost text-[12.5px] font-semibold inline-flex items-center gap-1.5 shrink-0">
+                <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-[#1877F2]"></i>
+                <span>Фильтры</span>
+                <span id="mkt-filter-badge" class="hidden px-1.5 py-0.5 rounded-full bg-[#1877F2] text-white text-[10px] font-bold tabular-nums">0</span>
+              </button>
+            </div>
+
+            <!-- Collapsible Filter Drawer -->
+            <div id="mkt-filters-panel" class="hidden glass-card rounded-[20px] p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-[12px] font-bold uppercase tracking-wider text-[#475569]">Параметры поиска</span>
+                <button type="button" onclick="resetMarketFilters()" class="text-[12px] font-semibold text-[#1877F2] hover:underline">Сбросить</button>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                <select id="mkt-cat" onchange="renderOrders()" class="apple-input apple-input-sm bg-white">
+                  <option value="all">Все сферы</option>
+                  <option value="target">Таргет / Ads</option>
+                  <option value="video">Видео / Reels</option>
+                  <option value="design">Дизайн / Kaspi</option>
+                  <option value="smm">SMM</option>
+                  <option value="web">Сайты / IT</option>
+                  <option value="b2b">Бухгалтер / Юрист</option>
+                </select>
+                <select id="mkt-format" onchange="renderOrders()" class="apple-input apple-input-sm bg-white">
+                  <option value="all">Любой формат</option>
+                  <option value="Удалённо">Удалённо</option>
+                  <option value="Офлайн">Офлайн</option>
+                  <option value="Гибрид">Гибрид</option>
+                </select>
+                <select id="mkt-city" onchange="renderOrders()" class="apple-input apple-input-sm bg-white">
+                  <option value="all">Все города</option>
+                  <option value="Алматы">Алматы</option>
+                  <option value="Астана">Астана</option>
+                  <option value="Шымкент">Шымкент</option>
+                  <option value="Караганда">Караганда</option>
+                  <option value="Весь Казахстан">Весь Казахстан</option>
+                </select>
+                <select id="mkt-budget" onchange="renderOrders()" class="apple-input apple-input-sm bg-white">
+                  <option value="all">Любой бюджет</option>
+                  <option value="50000">от 50 000 ₸</option>
+                  <option value="150000">от 150 000 ₸</option>
+                  <option value="300000">от 300 000 ₸</option>
+                </select>
+                <select id="mkt-entity" onchange="renderOrders()" class="apple-input apple-input-sm bg-white">
+                  <option value="all">ИП / Физлицо: все</option>
+                  <option value="ip_too">Требуется ИП / ТОО</option>
+                  <option value="any">Можно без ИП</option>
+                </select>
+                <select id="mkt-vat" onchange="renderOrders()" class="apple-input apple-input-sm bg-white">
+                  <option value="all">НДС: любой</option>
+                  <option value="with_vat">С НДС</option>
+                  <option value="no_vat">Без НДС</option>
+                </select>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <label class="inline-flex items-center gap-2 text-[12.5px] font-semibold text-[#0F172A] cursor-pointer">
+                  <input id="mkt-attested-only" type="checkbox" onchange="renderOrders()" class="accent-[#1877F2]" />
+                  <span>Только «Аттестован TAPS»</span>
+                </label>
+                <button type="button" onclick="toggleMarketFilters(false)" class="px-4 py-1.5 rounded-full btn-apple text-[12px] font-semibold">Показать результаты</button>
+              </div>
             </div>
           </div>
 
@@ -2144,13 +2187,13 @@
   <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full bg-[#0F172A]/95 backdrop-blur-md text-white text-[13px] font-medium shadow-xl max-w-[90vw] text-center"></div>
 
   <!-- Classic Modular Scripts (Cache-busted + Telegram Mini App 2.0 Bridge!) -->
-  <script src="js/config.js?v=20261230s"></script>
-  <script src="js/core/telegram-bridge.js?v=20261230s"></script>
-  <script src="js/state.js?v=20261230s"></script>
-  <script src="js/visuals.js?v=20261230s"></script>
-  <script src="js/i18n.js?v=20261230s"></script>
-  <script src="js/documents.js?v=20261230s"></script>
-  <script src="js/app.js?v=20261230s"></script>
-  <script src="js/backend.js?v=20261230s"></script>
+  <script src="js/config.js?v=20261230t"></script>
+  <script src="js/core/telegram-bridge.js?v=20261230t"></script>
+  <script src="js/state.js?v=20261230t"></script>
+  <script src="js/visuals.js?v=20261230t"></script>
+  <script src="js/i18n.js?v=20261230t"></script>
+  <script src="js/documents.js?v=20261230t"></script>
+  <script src="js/app.js?v=20261230t"></script>
+  <script src="js/backend.js?v=20261230t"></script>
 </body>
 </html>

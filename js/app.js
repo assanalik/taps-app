@@ -599,9 +599,36 @@
       const btn = $('role-' + r);
       if (btn) btn.classList.toggle('active', r === role);
     });
+    document.querySelectorAll('[data-role-btn]').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-role-btn') === role);
+    });
+    if (window.TAPS_TG && window.TAPS_TG.cloud) window.TAPS_TG.cloud.set('role', role);
     renderOrders();
     window.saveTapsState();
     showToast(`Режим интерфейса: ${window.t('role_' + role)}`);
+  };
+
+  window.toggleDealsFilters = function (force) {
+    const p = $('deals-filters-panel');
+    if (!p) return;
+    if (typeof force === 'boolean') p.classList.toggle('hidden', !force);
+    else p.classList.toggle('hidden');
+  };
+
+  window.toggleMarketFilters = function (force) {
+    const p = $('mkt-filters-panel');
+    if (!p) return;
+    if (typeof force === 'boolean') p.classList.toggle('hidden', !force);
+    else p.classList.toggle('hidden');
+  };
+
+  window.resetMarketFilters = function () {
+    ['mkt-cat', 'mkt-format', 'mkt-city', 'mkt-budget', 'mkt-entity', 'mkt-vat'].forEach(id => {
+      if ($(id)) $(id).value = 'all';
+    });
+    if ($('mkt-attested-only')) $('mkt-attested-only').checked = false;
+    if ($('mkt-search')) $('mkt-search').value = '';
+    renderOrders();
   };
 
   window.openPlanModal = function () {
@@ -1971,6 +1998,13 @@
     const entityFilter = $('mkt-entity')?.value || 'all';
     const vatFilter = $('mkt-vat')?.value || 'all';
     const attOnly = !!$('mkt-attested-only')?.checked;
+
+    const activeFilterCount = [cat, fmt, city, entityFilter, vatFilter].filter(v => v !== 'all').length + (minBudget > 0 ? 1 : 0) + (attOnly ? 1 : 0);
+    const badge = $('mkt-filter-badge');
+    if (badge) {
+      badge.textContent = String(activeFilterCount);
+      badge.classList.toggle('hidden', activeFilterCount === 0);
+    }
 
     const parseBudgetNum = (s) => {
       const m = String(s || '').replace(/\s+/g, '').match(/\d{4,}/);
