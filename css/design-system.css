@@ -1,33 +1,36 @@
 /* ==========================================================================
-   taps Design System — Luminous Glassmorphism + Modern Fintech Light
-   Inspired by Apple / Stripe / Revolut Light (ZERO flat black UI blocks!)
-   Background: #F4F8FF + animated Aurora Mesh | Primary Ink: #0F172A
-   Secondary Ink: #475569 | Signature Gradient: #2B8BFF -> #1877F2
-   Trust & Live Accent: #10B981 (Emerald) | Cyan Highlight: #06B6D4
+   taps Design System — Pantone Analogous Luminous Glassmorphism
+   PANTONE 14-4812 TCX Aqua Splash (#85CED1)
+   PANTONE 15-3917 TCX Frozen Fjord (#89A5CB)
+   PANTONE 14-5413 TCX Holiday (#81C3B4)
+   High-contrast legible accent: #1F8A93 -> #2F7DA1 | Deep Ink: #0F2329
    ========================================================================== */
 
 :root {
-  --bg: #F4F8FF;
-  --surface: rgba(255, 255, 255, 0.78);
+  --bg: #F2FAFB;
+  --surface: rgba(255, 255, 255, 0.80);
   --surface-solid: #FFFFFF;
-  --surface-subtle: #EFF5FF;
-  --surface-hover: #E3EEFF;
-  --ink: #0F172A;
-  --ink-secondary: #334155;
-  --muted: #475569;
-  --faint: #64748B;
-  --accent: #1877F2;
-  --accent-light: #2B8BFF;
-  --accent-cyan: #06B6D4;
-  --accent-hover: #1466D6;
-  --accent-soft: rgba(24, 119, 242, 0.10);
-  --emerald: #10B981;
-  --emerald-soft: rgba(16, 185, 129, 0.12);
-  --line: rgba(15, 23, 42, 0.08);
-  --line-strong: rgba(24, 119, 242, 0.18);
-  --glass-border: rgba(255, 255, 255, 0.92);
-  --shadow-glass: 0 20px 50px -15px rgba(24, 119, 242, 0.15), 0 4px 12px rgba(15, 23, 42, 0.04);
-  --shadow-hover: 0 26px 60px -14px rgba(24, 119, 242, 0.22), 0 8px 20px rgba(15, 23, 42, 0.06);
+  --surface-subtle: #EAF6F7;
+  --surface-hover: #DCF0F2;
+  --ink: #0F2329;
+  --ink-secondary: #2B454E;
+  --muted: #4A6670;
+  --faint: #6B8791;
+  --pantone-aqua: #85CED1;
+  --pantone-fjord: #89A5CB;
+  --pantone-holiday: #81C3B4;
+  --accent: #1F8A93;
+  --accent-light: #4FB3BA;
+  --accent-cyan: #85CED1;
+  --accent-hover: #176F77;
+  --accent-soft: rgba(133, 206, 209, 0.22);
+  --emerald: #3A9E8B;
+  --emerald-soft: rgba(129, 195, 180, 0.22);
+  --line: rgba(15, 35, 41, 0.08);
+  --line-strong: rgba(31, 138, 147, 0.22);
+  --glass-border: rgba(255, 255, 255, 0.94);
+  --shadow-glass: 0 20px 50px -15px rgba(31, 138, 147, 0.16), 0 4px 12px rgba(15, 35, 41, 0.04);
+  --shadow-hover: 0 26px 60px -14px rgba(31, 138, 147, 0.24), 0 8px 20px rgba(15, 35, 41, 0.06);
 }
 
 html {
@@ -53,19 +56,19 @@ h1, h2, h3, h4 {
   font-variant-numeric: tabular-nums;
 }
 
-/* Signature Gradient Text */
+/* Signature Gradient Text (Aqua Splash + Frozen Fjord + Holiday) */
 .text-gradient {
-  background: linear-gradient(120deg, #0066FF 0%, #2B8BFF 52%, #06B6D4 100%);
+  background: linear-gradient(120deg, #167680 0%, #3E9EA6 52%, #5A7FA8 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
-/* Animated Luminous Aurora / Mesh Surfaces */
+/* Animated Luminous Aurora / Mesh Surfaces (Exact Pantone TCX Trio!) */
 .aurora-section {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(180deg, #F8FBFF 0%, #F4F8FF 100%);
+  background: linear-gradient(180deg, #F6FCFD 0%, #EFF9FA 100%);
 }
 
 .aurora-orb {
@@ -77,11 +80,11 @@ h1, h2, h3, h4 {
 }
 
 .aurora-orb-1 {
-  width: 520px;
-  height: 520px;
+  width: 540px;
+  height: 540px;
   top: -180px;
   left: -120px;
-  background: rgba(56, 189, 248, 0.24);
+  background: rgba(133, 206, 209, 0.44); /* 14-4812 TCX Aqua Splash */
   animation: auroraDrift1 16s ease-in-out infinite alternate;
 }
 
@@ -90,16 +93,16 @@ h1, h2, h3, h4 {
   height: 560px;
   top: -80px;
   right: -140px;
-  background: rgba(24, 119, 242, 0.18);
+  background: rgba(137, 165, 203, 0.36); /* 15-3917 TCX Frozen Fjord */
   animation: auroraDrift2 20s ease-in-out infinite alternate;
 }
 
 .aurora-orb-3 {
-  width: 420px;
-  height: 420px;
+  width: 440px;
+  height: 440px;
   bottom: -160px;
   left: 36%;
-  background: rgba(16, 185, 129, 0.14);
+  background: rgba(129, 195, 180, 0.36); /* 14-5413 TCX Holiday */
   animation: auroraDrift3 18s ease-in-out infinite alternate;
 }
 
@@ -129,11 +132,11 @@ h1, h2, h3, h4 {
 }
 
 .glass-strong {
-  background: rgba(255, 255, 255, 0.86);
+  background: rgba(255, 255, 255, 0.88);
   backdrop-filter: blur(24px) saturate(190%);
   -webkit-backdrop-filter: blur(24px) saturate(190%);
   border: 1px solid rgba(255, 255, 255, 0.96);
-  box-shadow: 0 24px 60px -16px rgba(24, 119, 242, 0.20), 0 4px 14px rgba(15, 23, 42, 0.05);
+  box-shadow: 0 24px 60px -16px rgba(31, 138, 147, 0.20), 0 4px 14px rgba(15, 35, 41, 0.05);
 }
 
 .apple-card-hover {
@@ -141,7 +144,7 @@ h1, h2, h3, h4 {
 }
 
 .apple-card-hover:hover {
-  border-color: rgba(43, 139, 255, 0.38);
+  border-color: rgba(133, 206, 209, 0.65);
   box-shadow: var(--shadow-hover);
   transform: translateY(-3px);
 }
@@ -149,10 +152,10 @@ h1, h2, h3, h4 {
 /* Highlighted PRO Gradient Border Card */
 .pro-card-glow {
   position: relative;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(240, 247, 255, 0.94) 100%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(238, 249, 250, 0.94) 100%);
   border: 2px solid transparent;
   background-clip: padding-box;
-  box-shadow: 0 28px 65px -16px rgba(24, 119, 242, 0.28), 0 0 0 1px rgba(43, 139, 255, 0.32);
+  box-shadow: 0 28px 65px -16px rgba(31, 138, 147, 0.26), 0 0 0 1px rgba(133, 206, 209, 0.45);
 }
 
 .pro-card-glow::before {
@@ -161,7 +164,7 @@ h1, h2, h3, h4 {
   inset: -2px;
   border-radius: inherit;
   padding: 2px;
-  background: linear-gradient(135deg, #2B8BFF 0%, #1877F2 55%, #06B6D4 100%);
+  background: linear-gradient(135deg, #85CED1 0%, #1F8A93 52%, #89A5CB 100%);
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -170,7 +173,7 @@ h1, h2, h3, h4 {
 
 /* Frosted Glass Bar */
 .glass-bar {
-  background: rgba(248, 251, 255, 0.78);
+  background: rgba(244, 251, 252, 0.80);
   backdrop-filter: saturate(180%) blur(20px);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
 }
@@ -180,8 +183,8 @@ h1, h2, h3, h4 {
   width: 42px;
   height: 42px;
   border-radius: 13px;
-  background: linear-gradient(135deg, rgba(43, 139, 255, 0.12) 0%, rgba(6, 182, 212, 0.10) 100%);
-  border: 1px solid rgba(43, 139, 255, 0.20);
+  background: linear-gradient(135deg, rgba(133, 206, 209, 0.24) 0%, rgba(137, 165, 203, 0.18) 100%);
+  border: 1px solid rgba(133, 206, 209, 0.45);
   color: var(--accent);
   display: inline-flex;
   align-items: center;
@@ -191,22 +194,22 @@ h1, h2, h3, h4 {
 }
 
 .icon-chip-accent {
-  background: linear-gradient(135deg, #2B8BFF 0%, #1877F2 100%);
+  background: linear-gradient(135deg, #4FB3BA 0%, #1F8A93 55%, #5A7FA8 100%);
   border-color: rgba(255, 255, 255, 0.35);
   color: #FFFFFF;
-  box-shadow: 0 8px 20px -6px rgba(24, 119, 242, 0.45);
+  box-shadow: 0 8px 20px -6px rgba(31, 138, 147, 0.45);
 }
 
 .icon-chip-emerald {
-  background: linear-gradient(135deg, rgba(16, 185, 129, 0.16) 0%, rgba(6, 182, 212, 0.12) 100%);
-  border-color: rgba(16, 185, 129, 0.26);
-  color: #059669;
+  background: linear-gradient(135deg, rgba(129, 195, 180, 0.28) 0%, rgba(133, 206, 209, 0.20) 100%);
+  border-color: rgba(129, 195, 180, 0.48);
+  color: #1E6B5C;
 }
 
 /* Official TAPS Brand Logo Mark */
 .taps-logo-mark {
-  background: linear-gradient(135deg, #2B8BFF 0%, #1877F2 100%);
-  box-shadow: 0 8px 20px -6px rgba(24, 119, 242, 0.55);
+  background: linear-gradient(135deg, #5BC0C5 0%, #1F8A93 58%, #5D82AC 100%);
+  box-shadow: 0 8px 20px -6px rgba(31, 138, 147, 0.50);
 }
 
 /* Live Pulsing Emerald Dot */
@@ -264,19 +267,19 @@ h1, h2, h3, h4 {
   font-size: 12.5px;
 }
 
-/* Buttons (Vibrant Gradient + Glass — ZERO flat black!) */
+/* Buttons (Pantone Aqua Splash -> Deep Teal -> Frozen Fjord — ZERO flat black!) */
 .btn-apple {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(135deg, #2B8BFF 0%, #1877F2 100%);
+  background: linear-gradient(135deg, #3FA8B0 0%, #1F8A93 55%, #4A7EA8 100%);
   color: #FFFFFF;
-  box-shadow: 0 10px 26px -8px rgba(24, 119, 242, 0.52);
+  box-shadow: 0 10px 26px -8px rgba(31, 138, 147, 0.48);
   transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.2s ease;
 }
 
 .btn-apple:hover {
   filter: brightness(1.04);
-  box-shadow: 0 14px 32px -8px rgba(24, 119, 242, 0.62);
+  box-shadow: 0 14px 32px -8px rgba(31, 138, 147, 0.58);
   transform: translateY(-1px);
 }
 
@@ -388,14 +391,14 @@ h1, h2, h3, h4 {
 }
 
 .lang-btn.active {
-  background: linear-gradient(135deg, #2B8BFF 0%, #1877F2 100%);
+  background: linear-gradient(135deg, #3FA8B0 0%, #1F8A93 100%);
   color: #FFFFFF;
-  box-shadow: 0 3px 10px rgba(24, 119, 242, 0.30);
+  box-shadow: 0 3px 10px rgba(31, 138, 147, 0.30);
 }
 
 /* Sidebar Navigation */
 .nav-active {
-  background: linear-gradient(135deg, rgba(43, 139, 255, 0.14) 0%, rgba(24, 119, 242, 0.08) 100%);
+  background: linear-gradient(135deg, rgba(133, 206, 209, 0.28) 0%, rgba(137, 165, 203, 0.16) 100%);
   color: var(--accent);
   font-weight: 600;
 }
@@ -412,19 +415,19 @@ h1, h2, h3, h4 {
 
 /* Pills & Trust Badges */
 .pill-accent {
-  background: rgba(24, 119, 242, 0.11);
-  color: #1466D6;
+  background: rgba(133, 206, 209, 0.26);
+  color: #146A72;
 }
 
 .pill-emerald {
-  background: rgba(16, 185, 129, 0.13);
-  color: #047857;
+  background: rgba(129, 195, 180, 0.28);
+  color: #1B6859;
 }
 
 .pill-neutral {
-  background: rgba(244, 248, 255, 0.9);
+  background: rgba(234, 246, 247, 0.92);
   color: var(--ink-secondary);
-  border: 1px solid rgba(24, 119, 242, 0.12);
+  border: 1px solid rgba(31, 138, 147, 0.16);
 }
 
 /* 3D Hero Stage + Independent Float Timings */
@@ -515,7 +518,7 @@ details.faq-item[open] > p {
 
 .pricing-dot.active {
   width: 24px;
-  background: linear-gradient(90deg, #2B8BFF, #1877F2);
+  background: linear-gradient(90deg, #85CED1, #1F8A93);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -539,8 +542,8 @@ details.faq-item[open] > p {
 .kz-tbl th { font-weight: 700; text-align: center; }
 
 /* Progress & Rating Bars */
-.rating-bar-track { height: 7px; border-radius: 999px; background: rgba(24, 119, 242, 0.12); overflow: hidden; }
-.rating-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #2B8BFF 0%, #1877F2 60%, #06B6D4 100%); transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+.rating-bar-track { height: 7px; border-radius: 999px; background: rgba(133, 206, 209, 0.25); overflow: hidden; }
+.rating-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #81C3B4 0%, #85CED1 45%, #1F8A93 100%); transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
 
 /* ==========================================================================
    Mobile-First Enhancements: Telegram Mini App Scroll Lock, Bottom Sheets,
