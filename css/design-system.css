@@ -1,32 +1,31 @@
 /* ==========================================================================
-   taps Design System — Clean Meta / Facebook Brandbook Light + Glass
-   Canvas: #F0F2F5 (crisp neutral light) | Pure White Cards: #FFFFFF
-   Primary Ink: #1C1E21 | Muted Ink: #65676B
-   Signature Electric Blue: #0866FF -> #2D88FF | Live Trust: #10B981
+   taps Design System — Official Telegram Light UI + Crisp Glass
+   Telegram Blue Primary: #24A1DE | Telegram Sky: #2AABEE | Deep: #0088CC
+   Canvas: #F4F4F5 | Pure White Cards: #FFFFFF | Ink: #1C1E21 / #707579
    ========================================================================== */
 
 :root {
-  --bg: #F0F2F5;
-  --surface: rgba(255, 255, 255, 0.92);
+  --bg: #F4F4F5;
+  --surface: rgba(255, 255, 255, 0.94);
   --surface-solid: #FFFFFF;
-  --surface-subtle: #F0F4FF;
-  --surface-hover: #E7F0FF;
+  --surface-subtle: #EDF7FC;
+  --surface-hover: #E1F2FA;
   --ink: #1C1E21;
-  --ink-secondary: #3A3D45;
-  --muted: #65676B;
-  --faint: #8A8D91;
-  --accent: #0866FF;
-  --accent-light: #2D88FF;
-  --accent-cyan: #0EA5E9;
-  --accent-hover: #0055E0;
-  --accent-soft: rgba(8, 102, 255, 0.10);
+  --ink-secondary: #3A3F45;
+  --muted: #707579;
+  --faint: #8E959B;
+  --accent: #24A1DE;
+  --accent-light: #2AABEE;
+  --accent-cyan: #2AABEE;
+  --accent-hover: #0088CC;
+  --accent-soft: rgba(36, 161, 222, 0.12);
   --emerald: #10B981;
   --emerald-soft: rgba(16, 185, 129, 0.12);
   --line: rgba(28, 30, 33, 0.08);
-  --line-strong: rgba(8, 102, 255, 0.18);
-  --glass-border: rgba(255, 255, 255, 0.96);
-  --shadow-glass: 0 12px 32px -12px rgba(8, 102, 255, 0.12), 0 2px 8px rgba(0, 0, 0, 0.04);
-  --shadow-hover: 0 20px 44px -12px rgba(8, 102, 255, 0.20), 0 6px 16px rgba(0, 0, 0, 0.06);
+  --line-strong: rgba(36, 161, 222, 0.22);
+  --glass-border: rgba(255, 255, 255, 0.98);
+  --shadow-glass: 0 12px 32px -12px rgba(36, 161, 222, 0.14), 0 2px 8px rgba(0, 0, 0, 0.04);
+  --shadow-hover: 0 20px 44px -12px rgba(36, 161, 222, 0.22), 0 6px 16px rgba(0, 0, 0, 0.06);
 }
 
 html {
@@ -52,9 +51,9 @@ h1, h2, h3, h4 {
   font-variant-numeric: tabular-nums;
 }
 
-/* Signature Gradient Text (Crisp Meta Blue -> Electric Sky) */
+/* Signature Gradient Text (Official Telegram Sky Blue) */
 .text-gradient {
-  background: linear-gradient(120deg, #0866FF 0%, #2D88FF 58%, #0EA5E9 100%);
+  background: linear-gradient(120deg, #0088CC 0%, #24A1DE 52%, #2AABEE 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -64,7 +63,7 @@ h1, h2, h3, h4 {
 .aurora-section {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(180deg, #FFFFFF 0%, #F0F2F5 100%);
+  background: linear-gradient(180deg, #FFFFFF 0%, #F4F4F5 100%);
 }
 
 .aurora-orb {
@@ -80,7 +79,7 @@ h1, h2, h3, h4 {
   height: 520px;
   top: -180px;
   left: -120px;
-  background: rgba(8, 102, 255, 0.14);
+  background: rgba(42, 171, 238, 0.18);
   animation: auroraDrift1 16s ease-in-out infinite alternate;
 }
 
@@ -89,7 +88,7 @@ h1, h2, h3, h4 {
   height: 560px;
   top: -80px;
   right: -140px;
-  background: rgba(45, 136, 255, 0.13);
+  background: rgba(36, 161, 222, 0.15);
   animation: auroraDrift2 20s ease-in-out infinite alternate;
 }
 
@@ -98,7 +97,7 @@ h1, h2, h3, h4 {
   height: 420px;
   bottom: -160px;
   left: 36%;
-  background: rgba(14, 165, 233, 0.10);
+  background: rgba(0, 136, 204, 0.10);
   animation: auroraDrift3 18s ease-in-out infinite alternate;
 }
 
@@ -132,7 +131,7 @@ h1, h2, h3, h4 {
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
   border: 1px solid rgba(255, 255, 255, 1);
-  box-shadow: 0 18px 46px -16px rgba(8, 102, 255, 0.16), 0 2px 10px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 18px 46px -16px rgba(36, 161, 222, 0.18), 0 2px 10px rgba(0, 0, 0, 0.04);
 }
 
 .apple-card-hover {
@@ -140,7 +139,7 @@ h1, h2, h3, h4 {
 }
 
 .apple-card-hover:hover {
-  border-color: rgba(8, 102, 255, 0.35);
+  border-color: rgba(42, 171, 238, 0.45);
   box-shadow: var(--shadow-hover);
   transform: translateY(-3px);
 }
@@ -148,10 +147,10 @@ h1, h2, h3, h4 {
 /* Highlighted PRO Gradient Border Card */
 .pro-card-glow {
   position: relative;
-  background: linear-gradient(180deg, #FFFFFF 0%, #F5F8FF 100%);
+  background: linear-gradient(180deg, #FFFFFF 0%, #F2FAFE 100%);
   border: 2px solid transparent;
   background-clip: padding-box;
-  box-shadow: 0 24px 56px -16px rgba(8, 102, 255, 0.24), 0 0 0 1px rgba(8, 102, 255, 0.28);
+  box-shadow: 0 24px 56px -16px rgba(36, 161, 222, 0.26), 0 0 0 1px rgba(42, 171, 238, 0.35);
 }
 
 .pro-card-glow::before {
@@ -160,7 +159,7 @@ h1, h2, h3, h4 {
   inset: -2px;
   border-radius: inherit;
   padding: 2px;
-  background: linear-gradient(135deg, #2D88FF 0%, #0866FF 60%, #0EA5E9 100%);
+  background: linear-gradient(135deg, #2AABEE 0%, #24A1DE 55%, #0088CC 100%);
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -169,7 +168,7 @@ h1, h2, h3, h4 {
 
 /* Frosted Glass Bar */
 .glass-bar {
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.90);
   backdrop-filter: saturate(180%) blur(20px);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
 }
@@ -179,8 +178,8 @@ h1, h2, h3, h4 {
   width: 42px;
   height: 42px;
   border-radius: 13px;
-  background: rgba(8, 102, 255, 0.09);
-  border: 1px solid rgba(8, 102, 255, 0.16);
+  background: rgba(42, 171, 238, 0.11);
+  border: 1px solid rgba(42, 171, 238, 0.22);
   color: var(--accent);
   display: inline-flex;
   align-items: center;
@@ -190,10 +189,10 @@ h1, h2, h3, h4 {
 }
 
 .icon-chip-accent {
-  background: linear-gradient(135deg, #2D88FF 0%, #0866FF 100%);
+  background: linear-gradient(135deg, #2AABEE 0%, #229ED9 100%);
   border-color: rgba(255, 255, 255, 0.35);
   color: #FFFFFF;
-  box-shadow: 0 8px 20px -6px rgba(8, 102, 255, 0.45);
+  box-shadow: 0 8px 20px -6px rgba(34, 158, 217, 0.48);
 }
 
 .icon-chip-emerald {
@@ -202,10 +201,10 @@ h1, h2, h3, h4 {
   color: #059669;
 }
 
-/* Official TAPS Brand Logo Mark */
+/* Official TAPS Brand Logo Mark (Telegram Sky Gradient) */
 .taps-logo-mark {
-  background: linear-gradient(135deg, #2D88FF 0%, #0866FF 100%);
-  box-shadow: 0 8px 20px -6px rgba(8, 102, 255, 0.50);
+  background: linear-gradient(135deg, #2AABEE 0%, #229ED9 100%);
+  box-shadow: 0 8px 20px -6px rgba(34, 158, 217, 0.50);
 }
 
 /* Live Pulsing Emerald Dot */
@@ -263,19 +262,19 @@ h1, h2, h3, h4 {
   font-size: 12.5px;
 }
 
-/* Buttons (Crisp Meta / Facebook Blue #0866FF -> #2D88FF) */
+/* Buttons (Official Telegram Blue #2AABEE -> #229ED9) */
 .btn-apple {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(135deg, #2D88FF 0%, #0866FF 100%);
+  background: linear-gradient(135deg, #2AABEE 0%, #229ED9 100%);
   color: #FFFFFF;
-  box-shadow: 0 8px 22px -6px rgba(8, 102, 255, 0.45);
+  box-shadow: 0 8px 22px -6px rgba(34, 158, 217, 0.48);
   transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.2s ease;
 }
 
 .btn-apple:hover {
   filter: brightness(1.04);
-  box-shadow: 0 12px 28px -6px rgba(8, 102, 255, 0.55);
+  box-shadow: 0 12px 28px -6px rgba(34, 158, 217, 0.58);
   transform: translateY(-1px);
 }
 
@@ -387,15 +386,15 @@ h1, h2, h3, h4 {
 }
 
 .lang-btn.active {
-  background: linear-gradient(135deg, #2D88FF 0%, #0866FF 100%);
+  background: linear-gradient(135deg, #2AABEE 0%, #229ED9 100%);
   color: #FFFFFF;
-  box-shadow: 0 3px 10px rgba(8, 102, 255, 0.30);
+  box-shadow: 0 3px 10px rgba(34, 158, 217, 0.30);
 }
 
 /* Sidebar Navigation */
 .nav-active {
-  background: rgba(8, 102, 255, 0.10);
-  color: var(--accent);
+  background: rgba(42, 171, 238, 0.12);
+  color: #0088CC;
   font-weight: 600;
 }
 
@@ -411,8 +410,8 @@ h1, h2, h3, h4 {
 
 /* Pills & Trust Badges */
 .pill-accent {
-  background: rgba(8, 102, 255, 0.10);
-  color: #0866FF;
+  background: rgba(42, 171, 238, 0.13);
+  color: #0088CC;
 }
 
 .pill-emerald {
@@ -421,7 +420,7 @@ h1, h2, h3, h4 {
 }
 
 .pill-neutral {
-  background: #F0F2F5;
+  background: #F4F4F5;
   color: var(--ink-secondary);
   border: 1px solid rgba(28, 30, 33, 0.08);
 }
@@ -514,7 +513,7 @@ details.faq-item[open] > p {
 
 .pricing-dot.active {
   width: 24px;
-  background: linear-gradient(90deg, #2D88FF, #0866FF);
+  background: linear-gradient(90deg, #2AABEE, #229ED9);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -538,8 +537,8 @@ details.faq-item[open] > p {
 .kz-tbl th { font-weight: 700; text-align: center; }
 
 /* Progress & Rating Bars */
-.rating-bar-track { height: 7px; border-radius: 999px; background: rgba(8, 102, 255, 0.12); overflow: hidden; }
-.rating-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #2D88FF 0%, #0866FF 65%, #0EA5E9 100%); transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+.rating-bar-track { height: 7px; border-radius: 999px; background: rgba(42, 171, 238, 0.14); overflow: hidden; }
+.rating-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #2AABEE 0%, #24A1DE 60%, #0088CC 100%); transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
 
 /* ==========================================================================
    Mobile-First Enhancements: Telegram Mini App Scroll Lock, Bottom Sheets,
