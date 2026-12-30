@@ -938,6 +938,13 @@
           </button>
         </div>
 
+        <!-- Mobile Role Switcher (visible on < md screens right under Profile!) -->
+        <div class="md:hidden seg-track w-full grid grid-cols-3">
+          <button type="button" onclick="setRole('freelancer')" data-role-btn="freelancer" class="seg-btn active text-[11.5px] px-2 text-center" data-i18n="role_freelancer">Фрилансер</button>
+          <button type="button" onclick="setRole('agency')" data-role-btn="agency" class="seg-btn text-[11.5px] px-2 text-center" data-i18n="role_agency">Команда</button>
+          <button type="button" onclick="setRole('client')" data-role-btn="client" class="seg-btn text-[11.5px] px-2 text-center" data-i18n="role_client">Заказчик</button>
+        </div>
+
         <!-- Group 1: Workspace -->
         <div class="space-y-1">
           <div class="px-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#64748B] mb-1" data-i18n="grp_work">Работа</div>
@@ -994,9 +1001,9 @@
         <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           <!-- Role Switcher -->
           <div class="seg-track hidden md:inline-flex">
-            <button type="button" onclick="setRole('freelancer')" id="role-freelancer" class="seg-btn active" data-i18n="role_freelancer">Фрилансер</button>
-            <button type="button" onclick="setRole('agency')" id="role-agency" class="seg-btn" data-i18n="role_agency">Команда</button>
-            <button type="button" onclick="setRole('client')" id="role-client" class="seg-btn" data-i18n="role_client">Заказчик</button>
+            <button type="button" onclick="setRole('freelancer')" id="role-freelancer" data-role-btn="freelancer" class="seg-btn active" data-i18n="role_freelancer">Фрилансер</button>
+            <button type="button" onclick="setRole('agency')" id="role-agency" data-role-btn="agency" class="seg-btn" data-i18n="role_agency">Команда</button>
+            <button type="button" onclick="setRole('client')" id="role-client" data-role-btn="client" class="seg-btn" data-i18n="role_client">Заказчик</button>
           </div>
 
           <!-- Always-visible KZ | RU | EN Switcher inside Cabinet -->
@@ -2137,13 +2144,13 @@
   <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full bg-[#0F172A]/95 backdrop-blur-md text-white text-[13px] font-medium shadow-xl max-w-[90vw] text-center"></div>
 
   <!-- Classic Modular Scripts (Cache-busted + Telegram Mini App 2.0 Bridge!) -->
-  <script src="js/config.js?v=20261230r"></script>
-  <script src="js/core/telegram-bridge.js?v=20261230r"></script>
-  <script src="js/state.js?v=20261230r"></script>
-  <script src="js/visuals.js?v=20261230r"></script>
-  <script src="js/i18n.js?v=20261230r"></script>
-  <script src="js/documents.js?v=20261230r"></script>
-  <script src="js/app.js?v=20261230r"></script>
-  <script src="js/backend.js?v=20261230r"></script>
+  <script src="js/config.js?v=20261230s"></script>
+  <script src="js/core/telegram-bridge.js?v=20261230s"></script>
+  <script src="js/state.js?v=20261230s"></script>
+  <script src="js/visuals.js?v=20261230s"></script>
+  <script src="js/i18n.js?v=20261230s"></script>
+  <script src="js/documents.js?v=20261230s"></script>
+  <script src="js/app.js?v=20261230s"></script>
+  <script src="js/backend.js?v=20261230s"></script>
 </body>
 </html>
