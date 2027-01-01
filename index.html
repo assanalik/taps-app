@@ -7,7 +7,7 @@
   <meta name="description" content="Стандарты digital-рынка РК: 12 категорий регламентов, вакансии, биржа 0%, аттестация TAPS, CRM ведения, QR-портфолио, Счёт 1С, АВР Р-1 и шпаргалка ЭСФ." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
@@ -917,26 +917,27 @@
     <!-- Mobile Backdrop -->
     <div id="side-backdrop" onclick="toggleMobileSide(false)" class="hidden fixed inset-0 z-40 bg-black/30 lg:hidden"></div>
 
-    <!-- Left Sidebar (Safe-area aware for Telegram Fullscreen + Profile cleanly at bottom!) -->
+    <!-- Left Sidebar (Safe-area aware for Telegram Fullscreen: Profile cleanly at TOP, taps brand at BOTTOM!) -->
     <aside id="cab-sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-[272px] bg-white/95 backdrop-blur-xl border-r border-[#1877F2]/10 flex flex-col justify-between px-4 -translate-x-full lg:translate-x-0 transition-transform duration-200 shrink-0" style="padding-top: calc(1rem + var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)); padding-bottom: max(1rem, var(--tg-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));">
       <div class="space-y-4 overflow-y-auto no-scrollbar flex-1 min-h-0">
-        <!-- Clean Top Row: Brand Logo + Close Button (Zero overlap with Telegram header!) -->
-        <div class="flex items-center justify-between gap-2 pt-1 pb-2 border-b border-[#1877F2]/10">
-          <button type="button" onclick="showView('landing')" class="flex items-center gap-2">
-            <span class="w-8 h-8 rounded-[10px] taps-logo-mark flex items-center justify-center shrink-0">
-              <svg viewBox="0 0 100 100" class="w-4.5 h-4.5" fill="none" aria-hidden="true">
-                <path d="M 78.7 46.0 A 29 29 0 1 1 56.0 21.6" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round"/>
-                <circle cx="50" cy="50" r="11" fill="#FFFFFF"/>
-                <circle cx="71.5" cy="28.5" r="5.5" fill="#FFFFFF"/>
-              </svg>
-            </span>
-            <span class="font-bold text-[16px] text-[#0F172A]">taps</span>
-          </button>
-          <div class="flex items-center gap-1.5">
-            <button type="button" onclick="showView('landing')" class="px-2.5 py-1 rounded-full btn-subtle text-[11px] font-semibold" data-i18n="back_to_site">На сайт</button>
-            <button type="button" onclick="toggleMobileSide(false)" class="lg:hidden w-9 h-9 rounded-xl bg-[#EFF5FF] text-[#0F172A] hover:bg-[#E7F1FF] flex items-center justify-center shrink-0" aria-label="Закрыть"><i data-lucide="x" class="w-4 h-4"></i></button>
-          </div>
+        <!-- Mobile Close Row (sits below Telegram safe area, never overlaps profile!) -->
+        <div class="flex lg:hidden items-center justify-between pb-1">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Меню кабинета</span>
+          <button type="button" onclick="toggleMobileSide(false)" class="w-9 h-9 rounded-xl bg-[#EFF5FF] text-[#0F172A] hover:bg-[#E7F1FF] flex items-center justify-center shrink-0" aria-label="Закрыть"><i data-lucide="x" class="w-4 h-4"></i></button>
         </div>
+
+        <!-- TOP: User Personal Profile Card -->
+        <button type="button" onclick="switchTab('profile')" id="dnav-profile" class="w-full p-3 rounded-2xl bg-[#F4F8FF] hover:bg-[#E7F1FF] border border-[#1877F2]/12 transition flex items-center gap-3 text-left">
+          <div id="side-avatar" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#2B8BFF] to-[#1877F2] text-white flex items-center justify-center font-bold text-[14px] shrink-0 overflow-hidden shadow-sm">АН</div>
+          <div class="min-w-0 flex-1 space-y-0.5">
+            <div id="side-name" class="font-bold text-[13.5px] text-[#0F172A] leading-snug break-words">Профиль taps</div>
+            <div class="flex items-center gap-1.5">
+              <span id="side-plan-badge" class="px-2 py-0.5 rounded-full pill-accent text-[10px] font-bold uppercase shrink-0">FREE</span>
+              <span class="text-[11px] text-[#1877F2] font-medium truncate" data-i18n="nav_profile_sub">Профиль и настройки</span>
+            </div>
+          </div>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-[#1877F2] shrink-0"></i>
+        </button>
 
         <!-- Mobile Role Switcher + Quick Actions (visible on < xl screens right under Profile!) -->
         <div class="xl:hidden space-y-2">
@@ -985,19 +986,19 @@
         </div>
       </div>
 
-      <!-- Bottom: User Personal Profile Card (Cleanly anchored at bottom!) -->
-      <div class="pt-3 mt-2 border-t border-[#1877F2]/10 shrink-0">
-        <button type="button" onclick="switchTab('profile')" id="dnav-profile" class="w-full p-3 rounded-2xl bg-[#F4F8FF] hover:bg-[#E7F1FF] border border-[#1877F2]/12 transition flex items-center gap-3 text-left">
-          <div id="side-avatar" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#2B8BFF] to-[#1877F2] text-white flex items-center justify-center font-bold text-[14px] shrink-0 overflow-hidden shadow-sm">АН</div>
-          <div class="min-w-0 flex-1 space-y-0.5">
-            <div id="side-name" class="font-bold text-[13.5px] text-[#0F172A] leading-snug break-words">Профиль taps</div>
-            <div class="flex items-center gap-1.5">
-              <span id="side-plan-badge" class="px-2 py-0.5 rounded-full pill-accent text-[10px] font-bold uppercase shrink-0">FREE</span>
-              <span class="text-[11px] text-[#1877F2] font-medium truncate" data-i18n="nav_profile_sub">Профиль и настройки</span>
-            </div>
-          </div>
-          <i data-lucide="chevron-right" class="w-4 h-4 text-[#1877F2] shrink-0"></i>
+      <!-- Bottom: Brand + Return to Landing -->
+      <div class="pt-3 mt-2 border-t border-[#1877F2]/10 flex items-center justify-between gap-2 px-1 shrink-0">
+        <button type="button" onclick="showView('landing')" class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-[9px] taps-logo-mark flex items-center justify-center shrink-0">
+            <svg viewBox="0 0 100 100" class="w-4 h-4" fill="none" aria-hidden="true">
+              <path d="M 78.7 46.0 A 29 29 0 1 1 56.0 21.6" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round"/>
+              <circle cx="50" cy="50" r="11" fill="#FFFFFF"/>
+              <circle cx="71.5" cy="28.5" r="5.5" fill="#FFFFFF"/>
+            </svg>
+          </span>
+          <span class="font-bold text-[15px] text-[#0F172A]">taps</span>
         </button>
+        <button type="button" onclick="showView('landing')" class="px-3 py-1.5 rounded-full btn-subtle text-[11.5px] font-semibold" data-i18n="back_to_site">На сайт</button>
       </div>
     </aside>
 
@@ -2177,23 +2178,17 @@
     </div>
   </div>
 
-  <button type="button" id="support-fab" onclick="toggleSupportWidget()" class="fixed bottom-5 right-5 z-40 h-12 px-4 rounded-full glass-strong text-[#0F172A] hover:border-[#2B8BFF]/50 transition inline-flex items-center gap-2 text-[13px] font-semibold">
-    <span class="live-dot"></span>
-    <i data-lucide="message-circle" class="w-4 h-4 text-[#1877F2]"></i>
-    <span data-i18n="support_btn">Поддержка</span>
-  </button>
-
   <!-- Toast -->
   <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full bg-[#0F172A]/95 backdrop-blur-md text-white text-[13px] font-medium shadow-xl max-w-[90vw] text-center"></div>
 
   <!-- Classic Modular Scripts (Cache-busted + Telegram Mini App 2.0 Bridge!) -->
-  <script src="js/config.js?v=20261230t"></script>
-  <script src="js/core/telegram-bridge.js?v=20261230t"></script>
-  <script src="js/state.js?v=20261230t"></script>
-  <script src="js/visuals.js?v=20261230t"></script>
-  <script src="js/i18n.js?v=20261230t"></script>
-  <script src="js/documents.js?v=20261230t"></script>
-  <script src="js/app.js?v=20261230t"></script>
-  <script src="js/backend.js?v=20261230t"></script>
+  <script src="js/config.js?v=20270102a"></script>
+  <script src="js/core/telegram-bridge.js?v=20270102a"></script>
+  <script src="js/state.js?v=20270102a"></script>
+  <script src="js/visuals.js?v=20270102a"></script>
+  <script src="js/i18n.js?v=20270102a"></script>
+  <script src="js/documents.js?v=20270102a"></script>
+  <script src="js/app.js?v=20270102a"></script>
+  <script src="js/backend.js?v=20270102a"></script>
 </body>
 </html>
